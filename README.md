@@ -59,6 +59,25 @@ Five building blocks, eight modules.
 Each module has a **Secured / Vulnerable** switch. Vulnerable mode switches off only the controls
 that module is about. **Custom** mode lets you switch any of the twelve controls off individually.
 
+## The Assure track (modules 9 to 12)
+
+Modules 1 to 8 build, attack and fix. The Assure track asks whether the lab can show what it covers.
+
+| # | Module | Status | What it adds |
+| --- | --- | --- | --- |
+| 9 | Threat modelling with MAESTRO | **Built** | 19 threats in the seven MAESTRO layers, STRIDE tags, risk scores, three cross-layer chains, and a test that fails if the model disagrees with the lab. [Handout](labs/09-threat-modelling.md), [report](threatmodel/THREAT-MODEL.md) |
+| 10 | AI red teaming | Planned | A probe library with payload mutations, scored by the ground-truth damage check |
+| 11 | Monitoring and detection | Planned | Detections over the audit log, tuned against decoys |
+| 12 | Assurance capstone | Planned | Threat, attack, detection, control and retest in one coverage matrix |
+
+```bash
+./start.sh threats check     # validate the model and re-run the evidence for every covered threat
+./start.sh threats show      # the register, ranked by risk
+```
+
+The threat model is a data file (`threatmodel/threats.yaml`), not a diagram. Likelihood and severity are the author's judgement. Four threats
+have a control but no attack yet and three are accepted gaps; they are listed in the report, not hidden.
+
 ## Architecture
 
 ```mermaid
@@ -111,7 +130,10 @@ skills/                real SKILL.md files, one tampered on purpose
 labs/                  student handouts (generated from the registry)
 instructor/            solutions (attempt the labs first)
 notes/                 course notes and the integration roadmap
-tests/                 47 tests: every attack, every control, the app
+assure/                module 9: the threat model loader, validator and report
+threatmodel/           threats.yaml (the model) and THREAT-MODEL.md (generated)
+pages/                 Streamlit page for the threat model
+tests/                 75 tests: every attack, every control, the app, the threat model
 docs/                  course site (GitHub Pages)
 ```
 

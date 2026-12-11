@@ -16,6 +16,13 @@ instructor solution, deterministic tests and a findings export) draws on ideas f
 security training projects: taimurijlal/AI-Security-Engineering-Class, AIRT (AI Red Team Academy)
 and the AI Goat projects. No code or text was copied from them.
 
+## Threat modelling (module 9)
+
+**MAESTRO** (Multi-Agent Environment, Security, Threat, Risk, and Outcome): Ken Huang, *Agentic AI Threat Modeling Framework: MAESTRO*,
+Cloud Security Alliance, 6 February 2025, https://cloudsecurityalliance.org/blog/2025/02/06/agentic-ai-threat-modeling-framework-maestro .
+The seven layer names, the five cross-layer threat categories and the six-step method are used as published. The threats, scores and chains in
+`threatmodel/threats.yaml` are this lab's own. STRIDE is a Microsoft framework. The lab is not affiliated with or endorsed by the CSA.
+
 ## References
 
 - OWASP Top 10 for LLM Applications (2025) and OWASP agentic security guidance

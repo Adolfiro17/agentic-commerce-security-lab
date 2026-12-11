@@ -2,6 +2,7 @@
 #   .\start.ps1             open the lab in your browser (http://localhost:8501)
 #   .\start.ps1 matrix      run every attack in both modes
 #   .\start.ps1 run 3       run one module in the terminal
+#   .\start.ps1 threats     threat model: check | show | layers | report
 #   .\start.ps1 test        run the test suite
 #   .\start.ps1 site        serve the course site at http://localhost:8000
 param([string]$Command = "app", [Parameter(ValueFromRemainingArguments = $true)][string[]]$Rest)
@@ -19,6 +20,7 @@ switch ($Command) {
     "app"    { Write-Host "Opening the lab at http://localhost:8501 (Ctrl+C to stop)"; & $py -m streamlit run app.py }
     "matrix" { & $py -m shop.cli matrix }
     "run"    { & $py -m shop.cli run @Rest }
+    "threats" { & $py -m assure.threatmodel @Rest }
     "test"   { & $py -m pytest -q }
     "site"   { Write-Host "Serving http://localhost:8000 (Ctrl+C to stop)"; & $py -m http.server 8000 --directory docs }
     default  { & $py -m shop.cli $Command @Rest }

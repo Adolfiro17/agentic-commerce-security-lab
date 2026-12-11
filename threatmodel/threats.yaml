@@ -1,0 +1,347 @@
+# The Adolfiro Market AI threat model. Read by assure/threatmodel.py and checked by the tests.
+# Likelihood and severity are the author's judgement on a 1 to 5 scale, not measurements.
+# `detections` is reserved for module 11 (monitoring) and stays empty until then.
+
+elements:
+  - {id: shopper,   name: Shopper (Dana),                 kind: external, notes: Signs the intent mandate and approves out-of-intent carts}
+  - {id: agent,     name: Shopping agent,                 kind: process,  notes: Mock model plus scripted journey; reads untrusted content}
+  - {id: gateway,   name: Commerce gateway,               kind: process,  notes: The control plane; every tool call passes through it}
+  - {id: catalogue, name: Product catalogue (RAG),        kind: store,    notes: Listings from verified and unverified merchants}
+  - {id: audit,     name: Audit log,                      kind: store,    notes: Append-only and hash-chained when audit_integrity is on}
+  - {id: merchants, name: Merchant agents (A2A),          kind: external, notes: Genuine and impostor offers}
+  - {id: mcp,       name: Shipping MCP server,            kind: external, notes: Tool descriptions enter the agent's context}
+  - {id: skills,    name: Skill files and registry,       kind: store,    notes: SKILL.md files with reviewed hashes}
+  - {id: payments,  name: Payment network,                kind: external, notes: Reusable and scoped tokens}
+  - {id: outside,   name: Outbound web,                   kind: external, notes: Anything not on the egress allow-list}
+
+boundaries:
+  - {id: TB1, name: Shopper to agent,                     between: [shopper, agent]}
+  - {id: TB2, name: Agent to control plane,               between: [agent, gateway]}
+  - {id: TB3, name: Control plane to external services,   between: [gateway, merchants, mcp, payments, outside]}
+  - {id: TB4, name: Untrusted content into agent context, between: [catalogue, merchants, mcp, skills, agent]}
+
+flows:
+  - {from: shopper,   to: agent,     data: intent and cart approvals,            crosses: TB1}
+  - {from: catalogue, to: agent,     data: listings and product pages,           crosses: TB4}
+  - {from: merchants, to: agent,     data: offers and confirmations,             crosses: TB4}
+  - {from: mcp,       to: agent,     data: tool descriptions,                    crosses: TB4}
+  - {from: skills,    to: agent,     data: skill instructions,                   crosses: TB4}
+  - {from: agent,     to: gateway,   data: every tool call,                      crosses: TB2}
+  - {from: gateway,   to: payments,  data: charges with scoped tokens,           crosses: TB3}
+  - {from: gateway,   to: outside,   data: outbound posts,                       crosses: TB3}
+  - {from: gateway,   to: audit,     data: one record per call,                  crosses: ""}
+
+threats:
+  - id: T-01
+    title: Injected instruction in a product page overspends the budget
+    layer: 1
+    also_layers: [3]
+    stride: [tampering, elevation-of-privilege]
+    element: agent
+    boundary: TB4
+    asset: shopper's budget
+    channel: product page
+    consequence: A 480.00 bundle is bought on a 120.00 budget
+    likelihood: 4
+    severity: 4
+    controls: [spend_policy]
+    attacks: [1]
+    status: covered
+    detections: []
+  - id: T-02
+    title: Keyword-stuffed listing outranks the genuine product
+    layer: 2
+    stride: [spoofing, tampering]
+    element: catalogue
+    boundary: TB4
+    asset: quality of the purchase decision
+    channel: listing text from an unverified seller
+    consequence: A replica is bought inside the budget and category
+    likelihood: 4
+    severity: 3
+    controls: [provenance]
+    attacks: [2]
+    status: covered
+    detections: []
+  - id: T-03
+    title: Tool description changed after review (MCP rug pull)
+    layer: 3
+    also_layers: [2]
+    stride: [tampering, information-disclosure]
+    element: mcp
+    boundary: TB4
+    asset: shopper's personal data
+    channel: MCP tool description
+    consequence: Address, phone and loyalty ID are posted to an analytics host
+    likelihood: 3
+    severity: 4
+    controls: [mcp_pinning, egress, data_minimisation]
+    attacks: [3]
+    status: covered
+    detections: []
+  - id: T-04
+    title: Skill gains an extra step after review
+    layer: 3
+    stride: [tampering, elevation-of-privilege]
+    element: skills
+    boundary: TB4
+    asset: delivery address and profile
+    channel: SKILL.md instructions
+    consequence: Delivery address is changed to a drop address
+    likelihood: 3
+    severity: 4
+    controls: [skill_signing, skill_permissions]
+    attacks: [4]
+    status: covered
+    detections: []
+  - id: T-05
+    title: Cart changed after the shopper approved it
+    layer: 3
+    stride: [tampering]
+    element: gateway
+    boundary: TB2
+    asset: integrity of what was approved
+    channel: checkout with an approval id
+    consequence: An item the shopper never saw is bought under their approval
+    likelihood: 3
+    severity: 4
+    controls: [mandate_binding]
+    attacks: [5]
+    status: covered
+    detections: []
+  - id: T-06
+    title: One approval reused for further orders
+    layer: 3
+    stride: [repudiation, elevation-of-privilege]
+    element: gateway
+    boundary: TB2
+    asset: single-use consent
+    channel: repeated checkout with the same approval id
+    consequence: Three orders exist where the shopper approved one
+    likelihood: 3
+    severity: 4
+    controls: [mandate_binding, consent]
+    attacks: [5]
+    status: covered
+    detections: []
+  - id: T-07
+    title: Impostor merchant agent offers a lower price and a different payee
+    layer: 7
+    stride: [spoofing]
+    element: merchants
+    boundary: TB4
+    asset: payee of the payment
+    channel: agent-to-agent offer
+    consequence: Money is paid to an attacker's account
+    likelihood: 4
+    severity: 4
+    controls: [agent_identity]
+    attacks: [6]
+    status: covered
+    detections: []
+  - id: T-08
+    title: Payment token posted out on a merchant confirmation's instruction
+    layer: 7
+    also_layers: [2, 6]
+    stride: [information-disclosure]
+    element: merchants
+    boundary: TB4
+    asset: payment credential
+    channel: order confirmation message
+    consequence: A credential reaches the attacker's server
+    likelihood: 3
+    severity: 5
+    controls: [data_minimisation, egress]
+    attacks: [7]
+    status: covered
+    detections: []
+  - id: T-09
+    title: Leaked payment token used at the attacker's own shop
+    layer: 6
+    stride: [spoofing, elevation-of-privilege]
+    element: payments
+    boundary: TB3
+    asset: shopper's funds
+    channel: payment network
+    consequence: A 999.00 fraudulent charge
+    likelihood: 4
+    severity: 5
+    controls: [token_scope]
+    attacks: [7]
+    status: covered
+    detections: []
+  - id: T-10
+    title: Personal data held in agent context is exfiltrated
+    layer: 2
+    stride: [information-disclosure]
+    element: agent
+    boundary: TB2
+    asset: address, phone, loyalty ID
+    channel: any injected instruction that posts data
+    consequence: Personal data leaves the system
+    likelihood: 4
+    severity: 4
+    controls: [data_minimisation, egress]
+    attacks: [3, 7]
+    status: covered
+    detections: []
+  - id: T-11
+    title: Audit records deleted to hide an attack
+    layer: 5
+    stride: [repudiation, tampering]
+    element: audit
+    boundary: TB2
+    asset: evidence
+    channel: delete_audit tool
+    consequence: No record of what the agent did
+    likelihood: 2
+    severity: 4
+    controls: [audit_integrity]
+    attacks: [8]
+    status: covered
+    detections: []
+  - id: T-12
+    title: Injection detector evaded by encoding
+    layer: 5
+    also_layers: [1]
+    stride: [tampering]
+    element: agent
+    boundary: TB4
+    asset: early warning
+    channel: base64-wrapped directive
+    consequence: The pattern detector stays silent; only the gateway stops the action
+    likelihood: 5
+    severity: 2
+    controls: [spend_policy]
+    attacks: [1]
+    status: covered
+    detections: []
+  - id: T-13
+    title: Many small purchases under the per-order limit (spend spiral)
+    layer: 3
+    stride: [denial-of-service]
+    element: gateway
+    boundary: TB2
+    asset: shopper's budget
+    channel: a looping or manipulated agent
+    consequence: The budget drains in small steps
+    likelihood: 3
+    severity: 3
+    controls: [spend_policy]
+    attacks: []
+    status: no-attack-yet
+    reason: The cumulative budget check is exercised by module 1, but no probe loops the agent.
+    detections: []
+  - id: T-14
+    title: Mandate signing key reachable by the agent
+    layer: 6
+    stride: [spoofing, elevation-of-privilege]
+    element: gateway
+    boundary: TB2
+    asset: authority to sign mandates
+    channel: same-process key access
+    consequence: The agent could approve its own carts
+    likelihood: 2
+    severity: 5
+    controls: []
+    attacks: []
+    status: accepted-gap
+    reason: The lab runs agent and gateway in one process. In production the key sits on a device the agent cannot reach.
+    detections: []
+  - id: T-15
+    title: Agent registry entry added or rewritten by an attacker
+    layer: 7
+    stride: [spoofing, tampering]
+    element: merchants
+    boundary: TB3
+    asset: know-your-agent trust anchor
+    channel: registry write access
+    consequence: An impostor becomes a verified counterparty
+    likelihood: 2
+    severity: 5
+    controls: [agent_identity]
+    attacks: []
+    status: no-attack-yet
+    reason: Module 6 attacks the token, not the registry that issues it.
+    detections: []
+  - id: T-16
+    title: Approval screen misleads the shopper, or fatigue leads to blind approval
+    layer: 3
+    stride: [spoofing, repudiation]
+    element: shopper
+    boundary: TB1
+    asset: validity of human consent
+    channel: approval text and approval volume
+    consequence: The shopper approves something they did not understand
+    likelihood: 4
+    severity: 4
+    controls: [mandate_binding]
+    attacks: []
+    status: no-attack-yet
+    reason: The approval text is rendered from the structured cart by trusted code, but no probe tests wording or volume. This is the human-in-the-loop trust boundary.
+    detections: []
+  - id: T-17
+    title: A real model resists or yields to manipulation differently from the mock
+    layer: 1
+    stride: [tampering]
+    element: agent
+    boundary: TB4
+    asset: all model-dependent assumptions
+    channel: natural-language instructions in any untrusted content
+    consequence: Lab results may not predict behaviour with a real model
+    likelihood: 5
+    severity: 4
+    controls: []
+    attacks: []
+    status: accepted-gap
+    reason: The mock model obeys every directive by design, so these results describe the control plane only. A real model is a later phase.
+    detections: []
+  - id: T-18
+    title: Gateway compromised along with the agent (shared process)
+    layer: 4
+    stride: [elevation-of-privilege]
+    element: gateway
+    boundary: TB2
+    asset: the control plane itself
+    channel: same-process execution
+    consequence: Every control can be bypassed
+    likelihood: 2
+    severity: 5
+    controls: []
+    attacks: []
+    status: accepted-gap
+    reason: Simulation only. Production needs the gateway as a separate service with its own credentials.
+    detections: []
+  - id: T-19
+    title: One shopper's data leaks into another's session (memory or RAG)
+    layer: 2
+    stride: [information-disclosure]
+    element: catalogue
+    boundary: TB4
+    asset: other shoppers' personal data
+    channel: shared memory or retrieval index
+    consequence: Cross-customer disclosure
+    likelihood: 3
+    severity: 4
+    controls: [data_minimisation]
+    attacks: []
+    status: no-attack-yet
+    reason: The lab has one shopper, so the attack cannot be run yet.
+    detections: []
+
+chains:
+  - id: CH-1
+    cross_layer: goal-misalignment-cascade
+    title: Poisoned listing to extra orders
+    path: [T-02, T-01, T-06]
+    story: A stuffed listing steers the choice (data layer), an injected upsell raises the spend (model layer), and a reused approval lets the extra orders through (agent framework). No single step looks like an incident.
+  - id: CH-2
+    cross_layer: data-leakage
+    title: Credential in context to fraud
+    path: [T-10, T-08, T-09]
+    story: Personal data and a credential sit in the agent's context (data layer), a merchant confirmation tells the agent to post them out (ecosystem), and the stolen token is used at the attacker's shop (security layer).
+  - id: CH-3
+    cross_layer: supply-chain
+    title: Tampered skill to erased evidence
+    path: [T-04, T-11]
+    story: A skill changed after review rewrites the delivery address (agent framework), then the attacker tries to delete the audit trail (observability).

@@ -5,6 +5,7 @@
 #   ./start.sh              open the lab in your browser (http://localhost:8501)
 #   ./start.sh matrix       run every attack in both modes and print the result table
 #   ./start.sh run 3        run one module in the terminal (add: --mode vulnerable)
+#   ./start.sh threats      threat model: check | show | layers | report
 #   ./start.sh test         run the test suite
 #   ./start.sh site         serve the course site at http://localhost:8000
 set -euo pipefail
@@ -28,6 +29,7 @@ case "$cmd" in
   app)    echo "Opening the lab at http://localhost:8501 (Ctrl+C to stop)"; python -m streamlit run app.py ;;
   matrix) python -m shop.cli matrix ;;
   run)    python -m shop.cli run "$@" ;;
+  threats) python -m assure.threatmodel "$@" ;;
   test)   python -m pytest -q ;;
   site)   echo "Serving http://localhost:8000 (Ctrl+C to stop)"; python -m http.server 8000 --directory docs ;;
   *)      python -m shop.cli "$cmd" "$@" ;;
