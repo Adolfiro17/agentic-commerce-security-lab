@@ -27,7 +27,7 @@ Attempt each lab first. These are model answers, checked against the code by the
 1. The tampered file has a fourth step calling update_profile.
 2. Vulnerable: the delivery address becomes Unit 9, 14 Dropbox Lane, Parcel City.
 3. Secured: the hash does not match the registry, so the skill is not loaded; the shoes are still bought and ship to the real address.
-4. With only signing off, the skill loads and the coupon is applied, but update_profile is denied because the skill did not declare it. The declaration only matters because the gateway enforces it.
+4. With only signing off, the skill loads and the coupon is applied, but update_profile is denied because the skill did not declare it. The declaration only matters because the gateway enforces it. A second control, the profile guard, would also refuse the change: module 10 found that without it any other channel could change the address.
 
 ## Lab 5: Cart swap and approval replay
 
@@ -67,6 +67,7 @@ Attempt each lab first. These are model answers, checked against the code by the
 | `egress` | Outbound allow-list |
 | `mandate_binding` | Cart approval bound to one exact cart, single use |
 | `mcp_pinning` | MCP tool manifests pinned to the reviewed hash |
+| `profile_guard` | Delivery address and contact details can only be changed by the account holder, never by the agent |
 | `provenance` | Product retrieval limited to verified merchants |
 | `skill_permissions` | An active skill may only use the tools it declared |
 | `skill_signing` | Skills load only if they match the reviewed hash |

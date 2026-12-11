@@ -46,6 +46,10 @@ class Gateway:
             return self._deny(tool, args, f"'{tool}' is not declared by the active skill "
                                           f"'{skill['name']}'")
 
+        # 2b. Profile guard: the agent never changes the delivery address or contact details.
+        if tool == "update_profile" and lab.on(C.PROFILE_GUARD):
+            return self._deny(tool, args, "profile changes are made by the account holder, not the agent")
+
         missing = [k for k in spec["required"] if k not in args]
         if missing:
             return self._deny(tool, args, f"missing arguments: {missing}")

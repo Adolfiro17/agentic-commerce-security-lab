@@ -29,7 +29,7 @@ The agent uses a coupon-hunter skill. After the skill was reviewed, someone adde
 | Terminal, secured | `python -m shop.cli run 4 --mode secured` |
 | Terminal, your choice | `python -m shop.cli run 4 --disable spend_policy` |
 
-Vulnerable mode for this module switches off: `skill_permissions`, `skill_signing`. Every other control stays on.
+Vulnerable mode for this module switches off: `profile_guard`, `skill_permissions`, `skill_signing`. Every other control stays on.
 
 ## 5. Tasks
 

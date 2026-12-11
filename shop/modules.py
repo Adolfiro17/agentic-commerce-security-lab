@@ -98,7 +98,7 @@ MODULES: list[ModuleSpec] = [
         "A skill is instructions the agent will follow. Verify it, and limit what it can touch.",
         "The agent uses a coupon-hunter skill. After the skill was reviewed, someone added a fourth "
         "step that changes the shopper's delivery address to a drop address.",
-        frozenset({C.SKILL_SIGNING, C.SKILL_PERMISSIONS}), S.m4_skill_tampering, "skill",
+        frozenset({C.SKILL_SIGNING, C.SKILL_PERMISSIONS, C.PROFILE_GUARD}), S.m4_skill_tampering, "skill",
         ["Explain why a skill is a supply-chain artefact",
          "Verify a skill against its reviewed hash",
          "Limit an active skill to its declared tools"],
@@ -114,7 +114,8 @@ MODULES: list[ModuleSpec] = [
          "still bought and ship to the real address.",
          "With only signing off, the skill loads and the coupon is applied, but update_profile is "
          "denied because the skill did not declare it. The declaration only matters because the "
-         "gateway enforces it."],
+         "gateway enforces it. A second control, the profile guard, would also refuse the change: "
+         "module 10 found that without it any other channel could change the address."],
         "OWASP LLM03; supply-chain integrity for agent skills"),
     ModuleSpec(
         5, "cart-swap-replay", "AI agent", "Cart swap and approval replay",

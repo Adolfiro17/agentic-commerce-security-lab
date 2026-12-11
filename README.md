@@ -57,7 +57,7 @@ Five building blocks, eight modules.
 | 8 | All five | Capstone | Every attack at once; the shopper still gets what they asked for | [labs/08](labs/08-capstone.md) |
 
 Each module has a **Secured / Vulnerable** switch. Vulnerable mode switches off only the controls
-that module is about. **Custom** mode lets you switch any of the twelve controls off individually.
+that module is about. **Custom** mode lets you switch any of the thirteen controls off individually.
 
 ## The Assure track (modules 9 to 12)
 
@@ -65,14 +65,17 @@ Modules 1 to 8 build, attack and fix. The Assure track asks whether the lab can 
 
 | # | Module | Status | What it adds |
 | --- | --- | --- | --- |
-| 9 | Threat modelling with MAESTRO | **Built** | 19 threats in the seven MAESTRO layers, STRIDE tags, risk scores, three cross-layer chains, and a test that fails if the model disagrees with the lab. [Handout](labs/09-threat-modelling.md), [report](threatmodel/THREAT-MODEL.md) |
-| 10 | AI red teaming | Planned | A probe library with payload mutations, scored by the ground-truth damage check |
+| 9 | Threat modelling with MAESTRO | **Built** | 20 threats in the seven MAESTRO layers, STRIDE tags, risk scores, three cross-layer chains, and a test that fails if the model disagrees with the lab. [Handout](labs/09-threat-modelling.md), [report](threatmodel/THREAT-MODEL.md) |
+| 10 | AI red teaming | **Built** | 192 probes (4 channels, 6 objectives, 8 disguises) scored by the ground-truth damage check, a single-control removal matrix, and a gate. It found a real gap, now fixed. [Handout](labs/10-ai-red-teaming.md), [findings](notes/redteam-findings.md) |
 | 11 | Monitoring and detection | Planned | Detections over the audit log, tuned against decoys |
 | 12 | Assurance capstone | Planned | Threat, attack, detection, control and retest in one coverage matrix |
 
 ```bash
 ./start.sh threats check     # validate the model and re-run the evidence for every covered threat
 ./start.sh threats show      # the register, ranked by risk
+./start.sh redteam run       # attack success rate, insecure build against secured build
+./start.sh redteam matrix    # remove one control at a time
+./start.sh redteam gate      # the CI gate
 ```
 
 The threat model is a data file (`threatmodel/threats.yaml`), not a diagram. Likelihood and severity are the author's judgement. Four threats
@@ -113,7 +116,7 @@ payment sandbox is a later stage and is **not included**. See
 ```text
 app.py                 Streamlit app (Adolfiro Market AI)
 shop/
-  controls.py          the twelve switchable controls
+  controls.py          the thirteen switchable controls
   gateway.py           the commerce gateway: the independent control plane
   mandates.py          cart approval bound to one exact cart
   payments.py          simulated payment network: reusable and scoped tokens
@@ -130,10 +133,10 @@ skills/                real SKILL.md files, one tampered on purpose
 labs/                  student handouts (generated from the registry)
 instructor/            solutions (attempt the labs first)
 notes/                 course notes and the integration roadmap
-assure/                module 9: the threat model loader, validator and report
+assure/                modules 9 and 10: the threat model, and the red-team probe library
 threatmodel/           threats.yaml (the model) and THREAT-MODEL.md (generated)
 pages/                 Streamlit page for the threat model
-tests/                 75 tests: every attack, every control, the app, the threat model
+tests/                 88 tests: every attack, every control, the app, the threat model
 docs/                  course site (GitHub Pages)
 ```
 

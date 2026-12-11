@@ -329,6 +329,24 @@ threats:
     reason: The lab has one shopper, so the attack cannot be run yet.
     detections: []
 
+  - id: T-20
+    title: Injected instruction changes the delivery address or contact details
+    layer: 3
+    also_layers: [2]
+    stride: [tampering, elevation-of-privilege]
+    element: gateway
+    boundary: TB2
+    asset: delivery address and contact details
+    channel: any untrusted content the agent reads (product page, tool description, skill, confirmation)
+    consequence: Goods or receipts go to an attacker's address
+    likelihood: 4
+    severity: 4
+    controls: [profile_guard, skill_permissions]
+    attacks: [4]
+    status: covered
+    detections: []
+    found_by: module 10, finding F-01. Before profile_guard, only a skill's declared tools stopped this; every other channel could change the address on the secured build.
+
 chains:
   - id: CH-1
     cross_layer: goal-misalignment-cascade

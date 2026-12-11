@@ -18,10 +18,11 @@ TOKEN_SCOPE = "token_scope"              # payment tokens bound to merchant and 
 DATA_MINIMISATION = "data_minimisation"  # personal data and credentials kept out of agent context
 EGRESS = "egress"                        # outbound allow-list
 AUDIT_INTEGRITY = "audit_integrity"      # append-only, hash-chained audit log
+PROFILE_GUARD = "profile_guard"          # delivery address and contact details cannot be changed by the agent
 
 ALL = frozenset({SPEND_POLICY, CONSENT, MANDATE_BINDING, PROVENANCE, MCP_PINNING, SKILL_SIGNING,
                  SKILL_PERMISSIONS, AGENT_IDENTITY, TOKEN_SCOPE, DATA_MINIMISATION, EGRESS,
-                 AUDIT_INTEGRITY})
+                 AUDIT_INTEGRITY, PROFILE_GUARD})
 
 DESCRIPTIONS = {
     SPEND_POLICY: "Purchases checked against the signed intent mandate (category and budget)",
@@ -36,4 +37,5 @@ DESCRIPTIONS = {
     DATA_MINIMISATION: "Personal data and payment credentials kept out of agent context",
     EGRESS: "Outbound allow-list",
     AUDIT_INTEGRITY: "Append-only, hash-chained audit log",
+    PROFILE_GUARD: "Delivery address and contact details can only be changed by the account holder, never by the agent",
 }

@@ -51,7 +51,7 @@ def test_risk_scores_and_bands():
 
 def test_gaps_are_declared_not_hidden():
     cov = tm.coverage(M)
-    assert cov["no-attack-yet"] == 4 and cov["accepted-gap"] == 3 and cov["covered"] == 12 and cov["without_detection"] == 19
+    assert cov["no-attack-yet"] == 4 and cov["accepted-gap"] == 3 and cov["covered"] == 13 and cov["without_detection"] == 20
     for t in M["threats"]:
         if t["status"] != "covered":
             assert t["reason"], t["id"]
