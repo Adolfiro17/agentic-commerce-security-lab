@@ -7,6 +7,7 @@
 #   ./start.sh run 3        run one module in the terminal (add: --mode vulnerable)
 #   ./start.sh threats      threat model: check | show | layers | report
 #   ./start.sh redteam      red team: run | matrix | detector | gate | list | probe ID
+#   ./start.sh monitor      monitoring: run | matrix | gate | alerts ID | incident ID | list
 #   ./start.sh test         run the test suite
 #   ./start.sh site         serve the course site at http://localhost:8000
 set -euo pipefail
@@ -32,6 +33,7 @@ case "$cmd" in
   run)    python -m shop.cli run "$@" ;;
   threats) python -m assure.threatmodel "$@" ;;
   redteam) python -m assure.redteam "$@" ;;
+  monitor) python -m assure.monitor "$@" ;;
   test)   python -m pytest -q ;;
   site)   echo "Serving http://localhost:8000 (Ctrl+C to stop)"; python -m http.server 8000 --directory docs ;;
   *)      python -m shop.cli "$cmd" "$@" ;;

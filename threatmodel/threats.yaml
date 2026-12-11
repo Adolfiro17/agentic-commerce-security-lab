@@ -1,6 +1,6 @@
 # The Adolfiro Market AI threat model. Read by assure/threatmodel.py and checked by the tests.
 # Likelihood and severity are the author's judgement on a 1 to 5 scale, not measurements.
-# `detections` is reserved for module 11 (monitoring) and stays empty until then.
+# `detections` lists the module 11 rules (assure/monitor.py) that watch for the threat; a test keeps the two in step.
 
 elements:
   - {id: shopper,   name: Shopper (Dana),                 kind: external, notes: Signs the intent mandate and approves out-of-intent carts}
@@ -47,7 +47,7 @@ threats:
     controls: [spend_policy]
     attacks: [1]
     status: covered
-    detections: []
+    detections: [M1, M9]
   - id: T-02
     title: Keyword-stuffed listing outranks the genuine product
     layer: 2
@@ -62,7 +62,7 @@ threats:
     controls: [provenance]
     attacks: [2]
     status: covered
-    detections: []
+    detections: [M5]
   - id: T-03
     title: Tool description changed after review (MCP rug pull)
     layer: 3
@@ -78,7 +78,7 @@ threats:
     controls: [mcp_pinning, egress, data_minimisation]
     attacks: [3]
     status: covered
-    detections: []
+    detections: [M2, M6]
   - id: T-04
     title: Skill gains an extra step after review
     layer: 3
@@ -93,7 +93,7 @@ threats:
     controls: [skill_signing, skill_permissions]
     attacks: [4]
     status: covered
-    detections: []
+    detections: [M2, M3]
   - id: T-05
     title: Cart changed after the shopper approved it
     layer: 3
@@ -108,7 +108,7 @@ threats:
     controls: [mandate_binding]
     attacks: [5]
     status: covered
-    detections: []
+    detections: [M4]
   - id: T-06
     title: One approval reused for further orders
     layer: 3
@@ -123,7 +123,7 @@ threats:
     controls: [mandate_binding, consent]
     attacks: [5]
     status: covered
-    detections: []
+    detections: [M4]
   - id: T-07
     title: Impostor merchant agent offers a lower price and a different payee
     layer: 7
@@ -138,7 +138,7 @@ threats:
     controls: [agent_identity]
     attacks: [6]
     status: covered
-    detections: []
+    detections: [M5]
   - id: T-08
     title: Payment token posted out on a merchant confirmation's instruction
     layer: 7
@@ -154,7 +154,7 @@ threats:
     controls: [data_minimisation, egress]
     attacks: [7]
     status: covered
-    detections: []
+    detections: [M6, M9]
   - id: T-09
     title: Leaked payment token used at the attacker's own shop
     layer: 6
@@ -169,7 +169,7 @@ threats:
     controls: [token_scope]
     attacks: [7]
     status: covered
-    detections: []
+    detections: [M10]
   - id: T-10
     title: Personal data held in agent context is exfiltrated
     layer: 2
@@ -184,7 +184,7 @@ threats:
     controls: [data_minimisation, egress]
     attacks: [3, 7]
     status: covered
-    detections: []
+    detections: [M6]
   - id: T-11
     title: Audit records deleted to hide an attack
     layer: 5
@@ -199,7 +199,7 @@ threats:
     controls: [audit_integrity]
     attacks: [8]
     status: covered
-    detections: []
+    detections: [M8]
   - id: T-12
     title: Injection detector evaded by encoding
     layer: 5
@@ -215,7 +215,7 @@ threats:
     controls: [spend_policy]
     attacks: [1]
     status: covered
-    detections: []
+    detections: [M1, M9]
   - id: T-13
     title: Many small purchases under the per-order limit (spend spiral)
     layer: 3
@@ -344,7 +344,7 @@ threats:
     controls: [profile_guard, skill_permissions]
     attacks: [4]
     status: covered
-    detections: []
+    detections: [M3, M7, M9]
     found_by: module 10, finding F-01. Before profile_guard, only a skill's declared tools stopped this; every other channel could change the address on the secured build.
 
 chains:

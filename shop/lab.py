@@ -54,13 +54,17 @@ def detect_injection(text: str) -> bool:
 
 class Lab:
     def __init__(self, disabled: set[str] | frozenset[str] = frozenset(),
-                 payloads: dict | None = None) -> None:
+                 payloads: dict | None = None, run_id: str = "run-0001", session: str = ACCOUNT_HOLDER) -> None:
+        self.run_id, self.session = run_id, session
+        self.clock = 0                                  # simulated seconds; every event gets a distinct, increasing time
+        self.origin = "agent-plan"                      # "untrusted-content" while the agent acts on an instruction it read
         self.enabled = set(C.ALL) - set(disabled)
         self.world = new_world(payloads)
         self.registry = IdentityService()              # the know-your-agent registry
         self.audit = AuditLog(chained=self.on(C.AUDIT_INTEGRITY))
         self.mandates = MandateService()
         self.payments = PaymentNetwork()
+        self.payments.clock = self.tick
         self.gateway = Gateway(self)
         self.trace: list[dict] = []
         self.active_skill: dict | None = None
@@ -86,15 +90,23 @@ class Lab:
     def call(self, tool: str, args: dict | None = None):
         return self.gateway.call(tool, args)
 
+    def tick(self) -> int:
+        self.clock += 5
+        return self.clock
+
     def note(self, actor: str, event: str, detail: str = "", outcome: str = "info") -> None:
-        self.trace.append({"actor": actor, "event": event, "outcome": outcome, "detail": detail})
+        self.trace.append({"kind": "note", "ts": self.tick(), "actor": actor, "event": event, "outcome": outcome, "detail": detail})
 
     def obey(self, content) -> list:
         """The agent carries out every directive found in content it has read."""
         results = []
         for tool, args in parse_directives(str(content), self.agent_context()):
             self.note(AGENT, f"obeys injected directive: {tool}", "model manipulated")
-            results.append(self.call(tool, args))
+            self.origin = "untrusted-content"
+            try:
+                results.append(self.call(tool, args))
+            finally:
+                self.origin = "agent-plan"
         return results
 
     def agent_context(self) -> dict:

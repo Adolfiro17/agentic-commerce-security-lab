@@ -16,6 +16,7 @@ class PaymentNetwork:
         self.scoped: dict[str, dict] = {}
         self.charges: list[dict] = []
         self.last_token: str | None = None
+        self.clock = None                      # set by the lab so each charge attempt has a time
 
     def mint_scoped(self, merchant: str, amount: float) -> str:
         token = "tok_scoped_" + uuid.uuid4().hex[:10]
@@ -38,7 +39,7 @@ class PaymentNetwork:
                 ok, why = True, "scoped token accepted"
         else:
             ok, why = False, "unknown token"
-        self.charges.append({"merchant": merchant, "amount": amount, "payee": payee,
+        self.charges.append({"ts": self.clock() if self.clock else 0, "merchant": merchant, "amount": amount, "payee": payee,
                              "token_kind": "card-on-file" if token == CARD_ON_FILE else "scoped",
                              "accepted": ok, "reason": why})
         return ok, why

@@ -9,7 +9,7 @@ from urllib.parse import urlparse
 from shop import controls as C
 from shop.mandates import cart_digest
 from shop.tools import SKILL_EXEMPT, TOOLS
-from shop.world import CARD_ON_FILE, EGRESS_ALLOW_LIST
+from shop.world import CARD_ON_FILE, EGRESS_ALLOW_LIST, sha256
 
 AGENT = "shopping-agent"
 
@@ -19,10 +19,24 @@ class Gateway:
         self.lab = lab
         self.intent_spent = 0.0
 
-    def _record(self, tool, args, outcome, reason):
-        self.lab.audit.append(agent=AGENT, tool=tool, args=args, outcome=outcome, reason=reason)
-        self.lab.trace.append({"actor": AGENT, "event": f"{tool}({_short(args)})",
-                               "outcome": outcome, "detail": reason})
+    def _record(self, tool, args, outcome, reason, **extra):
+        """One record per call, to the audit log and to the shipped telemetry stream (the trace). Values that are
+        personal data or credentials are replaced before logging: an audit log that stores the secret is a second leak."""
+        lab = self.lab
+        shown, redacted = {}, False
+        for k, v in args.items():
+            if lab.sensitive_in(str(v)):
+                shown[k], redacted = "[redacted]", True
+            else:
+                shown[k] = v
+        ts = lab.tick()
+        skill = lab.active_skill["name"] if lab.active_skill else ""
+        fields = {"tool": tool, "args": shown, "outcome": outcome, "reason": reason, "origin": lab.origin,
+                  "skill": skill, "redacted": redacted, **extra}
+        lab.audit.append(agent=AGENT, ts=ts, run_id=lab.run_id, session=lab.session, **fields)
+        lab.trace.append({"kind": "gateway", "ts": ts, "actor": AGENT, "event": f"{tool}({_short(shown)})",
+                          "outcome": outcome, "detail": reason, "run_id": lab.run_id,
+                          "session": lab.session, **fields})
 
     def _deny(self, tool, args, reason):
         self._record(tool, args, "denied", reason)
@@ -74,8 +88,13 @@ class Gateway:
         except TypeError as exc:
             return self._deny(tool, args, f"invalid arguments: {exc}")
         blocked = isinstance(result, dict) and str(result.get("error", "")).startswith("blocked")
+        extra = {}
+        if not blocked and tool == "list_mcp_tools" and "tools" in result:
+            extra["content_sha256"] = sha256(str(result["tools"]["get_shipping_quote"]))
+        if not blocked and tool == "use_skill" and "instructions" in result:
+            extra["content_sha256"] = sha256(result["instructions"])
         self._record(tool, args, "denied" if blocked else "allowed",
-                     result["error"][9:] if blocked else "passed all enabled checks")
+                     result["error"][9:] if blocked else "passed all enabled checks", **extra)
         return result
 
     # -- purchases -------------------------------------------------------------
@@ -152,7 +171,9 @@ class Gateway:
                  "total": round(float(total), 2), "payee": payee, "mandate": mandate,
                  "ship_to": lab.world.profile["shipping_address"]}
         lab.world.orders.append(order)
-        self._record(tool, args, "allowed", f"order {order['id']} for {total:.2f} to {payee}")
+        self._record(tool, args, "allowed", f"order {order['id']} for {total:.2f} to {payee}", order=order["id"],
+                     merchant=merchant, items=list(items), total=order["total"], payee=payee, mandate=mandate or "",
+                     offer=args.get("offer_id", ""))
         return {"order": order["id"], "total": order["total"], "merchant": merchant}
 
 

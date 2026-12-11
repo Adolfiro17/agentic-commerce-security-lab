@@ -40,7 +40,7 @@ METHOD = [("System decomposition", "Section 2: elements, flows and trust boundar
           ("Cross-layer threat identification", "Section 5: chains that cross layers"),
           ("Risk assessment", "Section 4: likelihood times severity"),
           ("Mitigation planning", "Section 4: the controls named for each threat"),
-          ("Implementation and monitoring", "Section 6: attacks that prove the controls; detections arrive with module 11")]
+          ("Implementation and monitoring", "Section 6: attacks that prove the controls; detections are the module 11 rules")]
 
 
 def load(path: Path = MODEL) -> dict:

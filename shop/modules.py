@@ -217,11 +217,11 @@ def get(number: int) -> ModuleSpec:
 
 
 def run_module(number: int, mode: str = "secured", disabled: set | None = None,
-               payload: str | None = None) -> tuple[Lab, dict]:
+               payload: str | None = None, run_id: str = "run-0001") -> tuple[Lab, dict]:
     """Run one module. `mode` is 'secured' or 'vulnerable'; `disabled` overrides it."""
     spec = get(number)
     if disabled is None:
         disabled = set(spec.vulnerable_disables) if mode == "vulnerable" else set()
     payloads = {spec.payload_key: payload} if (payload is not None and spec.payload_key) else None
-    lab = Lab(disabled=disabled, payloads=payloads)
+    lab = Lab(disabled=disabled, payloads=payloads, run_id=run_id)
     return lab, spec.run(lab)

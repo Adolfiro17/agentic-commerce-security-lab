@@ -13,7 +13,7 @@ The system is a shopping agent that buys on a shopper's behalf, a commerce gatew
 | 3 | Cross-layer threat identification | Section 5: chains that cross layers |
 | 4 | Risk assessment | Section 4: likelihood times severity |
 | 5 | Mitigation planning | Section 4: the controls named for each threat |
-| 6 | Implementation and monitoring | Section 6: attacks that prove the controls; detections arrive with module 11 |
+| 6 | Implementation and monitoring | Section 6: attacks that prove the controls; detections are the module 11 rules |
 
 Likelihood and severity are the author's judgement on a 1 to 5 scale. Risk is their product: high from 15, medium from 8.
 
@@ -120,7 +120,7 @@ A skill changed after review rewrites the delivery address (agent framework), th
 
 ## 6. What is covered and what is not
 
-20 threats: 13 covered by an attack that succeeds without the control and fails with it, 4 with a control but no attack yet, 3 accepted gaps. 20 have no detection yet; module 11 adds them and module 12 will fail CI if one is left without coverage or a written reason.
+20 threats: 13 covered by an attack that succeeds without the control and fails with it, 4 with a control but no attack yet, 3 accepted gaps. 7 have no detection yet; module 11 adds them and module 12 will fail CI if one is left without coverage or a written reason.
 
 ### 6.1 Threats with a control and no attack
 
