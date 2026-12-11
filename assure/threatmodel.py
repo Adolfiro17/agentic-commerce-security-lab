@@ -234,7 +234,7 @@ def render_report(m: dict) -> str:
           "## 6. What is covered and what is not", "",
           f"{cov['threats']} threats: {cov['covered']} covered by an attack that succeeds without the control and fails with it, "
           f"{cov['no-attack-yet']} with a control but no attack yet, {cov['accepted-gap']} accepted gaps. "
-          f"{cov['without_detection']} have no detection yet; module 11 adds them and module 12 will fail CI if one is left without coverage or a written reason.", "",
+          f"{cov['without_detection']} have no detection yet; module 11 adds them and the module 12 gate fails CI if a covered threat loses a link or an open one has no written reason.", "",
           "### 6.1 Threats with a control and no attack", ""]
     p += [f"- **{t['id']}** {t['title']}. {t['reason']}" for t in m["threats"] if t["status"] == "no-attack-yet"]
     p += ["", "### 6.2 Accepted gaps", ""]

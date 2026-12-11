@@ -120,7 +120,7 @@ A skill changed after review rewrites the delivery address (agent framework), th
 
 ## 6. What is covered and what is not
 
-20 threats: 13 covered by an attack that succeeds without the control and fails with it, 4 with a control but no attack yet, 3 accepted gaps. 7 have no detection yet; module 11 adds them and module 12 will fail CI if one is left without coverage or a written reason.
+20 threats: 13 covered by an attack that succeeds without the control and fails with it, 4 with a control but no attack yet, 3 accepted gaps. 7 have no detection yet; module 11 adds them and the module 12 gate fails CI if a covered threat loses a link or an open one has no written reason.
 
 ### 6.1 Threats with a control and no attack
 

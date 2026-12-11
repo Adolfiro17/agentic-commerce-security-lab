@@ -4,6 +4,7 @@
 #   .\start.ps1 run 3       run one module in the terminal
 #   .\start.ps1 threats     threat model: check | show | layers | report
 #   .\start.ps1 redteam     red team: run | matrix | detector | gate | list | probe ID
+#   .\start.ps1 assure      assurance: matrix | open | show ID | gate | report
 #   .\start.ps1 monitor     monitoring: run | matrix | gate | alerts ID | incident ID | list
 #   .\start.ps1 test        run the test suite
 #   .\start.ps1 site        serve the course site at http://localhost:8000
@@ -25,6 +26,7 @@ switch ($Command) {
     "threats" { & $py -m assure.threatmodel @Rest }
     "redteam" { & $py -m assure.redteam @Rest }
     "monitor" { & $py -m assure.monitor @Rest }
+    "assure" { & $py -m assure.assurance @Rest }
     "test"   { & $py -m pytest -q }
     "site"   { Write-Host "Serving http://localhost:8000 (Ctrl+C to stop)"; & $py -m http.server 8000 --directory docs }
     default  { & $py -m shop.cli $Command @Rest }

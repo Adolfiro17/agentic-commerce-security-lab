@@ -417,6 +417,10 @@ def scenarios() -> tuple:
     return tuple(out)
 
 
+def scenarios_by_id() -> dict:
+    return {s.id: s for s in scenarios()}
+
+
 @lru_cache(maxsize=None)
 def _events_cached(sid: str) -> tuple:
     sc = next(s for s in scenarios() if s.id == sid)
