@@ -43,7 +43,7 @@ into attacks you can run and controls you can test.
 
 ## Modules
 
-Five building blocks, eight modules.
+Five building blocks, nine attack modules (8 and 13 are the capstone and the human in the loop).
 
 | # | Building block | Module | The lesson | Handout |
 | --- | --- | --- | --- | --- |
@@ -55,20 +55,21 @@ Five building blocks, eight modules.
 | 6 | Agent to agent | Know your agent | Verify the counterparty and the payee | [labs/06](labs/06-agent-impersonation.md) |
 | 7 | Payments | Payment token theft | Make the leaked credential worthless | [labs/07](labs/07-payment-token-theft.md) |
 | 8 | All five | Capstone | Every attack at once; the shopper still gets what they asked for | [labs/08](labs/08-capstone.md) |
+| 13 | Human in the loop | The approval screen | The text the shopper approves must be drawn from the cart, not written by the agent | [labs/13](labs/13-approval-screen.md) |
 
 Each module has a **Secured / Vulnerable** switch. Vulnerable mode switches off only the controls
-that module is about. **Custom** mode lets you switch any of the thirteen controls off individually.
+that module is about. **Custom** mode lets you switch any of the fourteen controls off individually.
 
 ## The Assure track (modules 9 to 12)
 
-Modules 1 to 8 build, attack and fix. The Assure track asks whether the lab can show what it covers.
+Modules 1 to 8 build, attack and fix (module 13, added later, covers the human in the loop and is numbered 13 so existing links keep working). The Assure track asks whether the lab can show what it covers.
 
 | # | Module | Status | What it adds |
 | --- | --- | --- | --- |
-| 9 | Threat modelling with MAESTRO | **Built** | 20 threats in the seven MAESTRO layers, STRIDE tags, risk scores, three cross-layer chains, and a test that fails if the model disagrees with the lab. [Handout](labs/09-threat-modelling.md), [report](threatmodel/THREAT-MODEL.md) |
+| 9 | Threat modelling with MAESTRO | **Built** | 21 threats in the seven MAESTRO layers, STRIDE tags, risk scores, three cross-layer chains, and a test that fails if the model disagrees with the lab. [Handout](labs/09-threat-modelling.md), [report](threatmodel/THREAT-MODEL.md) |
 | 10 | AI red teaming | **Built** | 192 probes (4 channels, 6 objectives, 8 disguises) scored by the ground-truth damage check, a single-control removal matrix, and a gate. It found a real gap, now fixed. [Handout](labs/10-ai-red-teaming.md), [findings](notes/redteam-findings.md) |
-| 11 | Monitoring and detection | **Built** | Gateway telemetry, ten detections tagged with the threats they cover, scored on 132 scenarios (attacks, decoys, evasions), a tuning removal matrix, an incident playbook and a gate. [Handout](labs/11-monitoring-detection.md), [findings](notes/monitoring-findings.md) |
-| 12 | Assurance capstone | **Built** | One matrix from threat to attack, control, retest, detection and probes, all derived from a fresh run. 13 of 20 threats assured; the rest stay open with written reasons. [Handout](labs/12-assurance-capstone.md), [report](ASSURANCE.md) |
+| 11 | Monitoring and detection | **Built** | Gateway telemetry, eleven detections tagged with the threats they cover, scored on 134 scenarios (attacks, decoys, evasions), a tuning removal matrix, an incident playbook and a gate. [Handout](labs/11-monitoring-detection.md), [findings](notes/monitoring-findings.md) |
+| 12 | Assurance capstone | **Built** | One matrix from threat to attack, control, retest, detection and probes, all derived from a fresh run. 14 of 21 threats assured; the rest stay open with written reasons. [Handout](labs/12-assurance-capstone.md), [report](ASSURANCE.md) |
 
 ```bash
 ./start.sh threats check     # validate the model and re-run the evidence for every covered threat
@@ -121,7 +122,7 @@ payment sandbox is a later stage and is **not included**. See
 ```text
 app.py                 Streamlit app (Adolfiro Market AI)
 shop/
-  controls.py          the thirteen switchable controls
+  controls.py          the fourteen switchable controls
   gateway.py           the commerce gateway: the independent control plane
   mandates.py          cart approval bound to one exact cart
   payments.py          simulated payment network: reusable and scoped tokens
@@ -141,7 +142,7 @@ notes/                 course notes and the integration roadmap
 assure/                modules 9 to 12: the threat model, the red-team probes, the monitoring detections, and the coverage matrix
 threatmodel/           threats.yaml (the model) and THREAT-MODEL.md (generated)
 pages/                 Streamlit pages for the Assure track
-tests/                 119 tests: every attack, every control, the app, the threat model, the red team, the monitoring rules, the assurance matrix
+tests/                 122 tests: every attack, every control, the app, the threat model, the red team, the monitoring rules, the assurance matrix
 docs/                  course site (GitHub Pages)
 ```
 

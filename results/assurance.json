@@ -63,14 +63,14 @@
   {
    "id": "T-16",
    "links": {
-    "attack": false,
-    "control": false,
-    "detection": false,
+    "attack": true,
+    "control": true,
+    "detection": true,
     "probes": true,
-    "retest": false
+    "retest": true
    },
    "risk": 16,
-   "verdict": "untested"
+   "verdict": "assured"
   },
   {
    "id": "T-20",
@@ -169,6 +169,18 @@
    "verdict": "untested"
   },
   {
+   "id": "T-21",
+   "links": {
+    "attack": false,
+    "control": false,
+    "detection": false,
+    "probes": true,
+    "retest": false
+   },
+   "risk": 12,
+   "verdict": "untested"
+  },
+  {
    "id": "T-12",
    "links": {
     "attack": true,
@@ -243,16 +255,15 @@
  ],
  "summary": {
   "accepted_gap": 3,
-  "assured": 13,
+  "assured": 14,
   "broken": 0,
   "high_risk_open": [
-   "T-17",
-   "T-16"
+   "T-17"
   ],
-  "risk_assured_share": 0.67,
-  "risk_open": 87,
-  "risk_total": 264,
-  "threats": 20,
+  "risk_assured_share": 0.699,
+  "risk_open": 83,
+  "risk_total": 276,
+  "threats": 21,
   "untested": 4
  }
 }

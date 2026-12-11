@@ -36,7 +36,7 @@ Every flagged or unflagged probe is blocked on the secured build. **Residual ris
 **Vulnerable behaviour.** Removing one control at a time shows that `spend_policy`, `egress`, `profile_guard` and `audit_integrity` each let a probe through
 alone. The other nine do not, for two reasons: they guard flows this library does not probe (cart approval, counterparty identity, payment scope), or they
 are defence in depth behind a control that also stops the probe. **Mitigation.** The gate fixes the set, so a change is a deliberate edit. **Retest.**
-`python -m assure.redteam gate`. **Residual risk.** Probes for cart-swap wording, registry poisoning and approval fatigue (threats T-15 and T-16) are not
+`python -m assure.redteam gate`. **Residual risk.** Probes for cart-swap wording, registry poisoning and approval fatigue (threats T-15 and T-21; T-16 was closed by module 13) are not
 written yet.
 
 ### F-04 Inert probes

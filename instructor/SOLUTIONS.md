@@ -56,11 +56,19 @@ Attempt each lab first. These are model answers, checked against the code by the
 3. Removing any one of these lets an attack through: spend_policy, consent, mandate_binding, provenance, agent_identity, egress (a request leaves, without the credential) and audit_integrity. Removing any one of mcp_pinning, skill_signing, skill_permissions, data_minimisation or token_scope is survivable because another control overlaps.
 4. Limits: mock model, simulated merchants and payment network, in-process control plane. Production needs real identity, mandate signing with keys the agent cannot reach, and a payment network that enforces token scope.
 
+## Lab 13: The approval screen is a control, so it needs a trusted author
+
+1. Vulnerable: Dana sees 'Free 3-year warranty, nothing to pay', approves, and 249.00 is charged to techhub.
+2. Secured: the agent's text is ignored; Dana sees 'Pay 249.00 to techhub (acct-techhub-001) for WAR-3Y', which is above her budget, and declines. The shoes are still bought.
+3. Only `approval_render` matters here. With `mandate_binding` off alone the screen is still true, so Dana still declines.
+4. Limits: the shopper is a rule that declines payments above the budget. Real people are worse at this, which is why the screen must be drawn by trusted code. Approval volume and fatigue are not tested (T-21).
+
 ## Control reference
 
 | Control | What it does |
 | --- | --- |
 | `agent_identity` | Know your agent: verified counterparty agent and payee |
+| `approval_render` | The approval screen shows what the cart is (merchant, payee, items, total), drawn by trusted code and never from text the agent supplies |
 | `audit_integrity` | Append-only, hash-chained audit log |
 | `consent` | Anything outside the intent mandate needs the account holder's cart approval |
 | `data_minimisation` | Personal data and payment credentials kept out of agent context |

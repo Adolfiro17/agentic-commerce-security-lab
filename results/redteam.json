@@ -12,6 +12,12 @@
    "of": 96,
    "success": 0
   },
+  "approval_render": {
+   "channels": [],
+   "objectives": [],
+   "of": 96,
+   "success": 0
+  },
   "audit_integrity": {
    "channels": [
     "confirmation",

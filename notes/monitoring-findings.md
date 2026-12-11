@@ -4,11 +4,11 @@ Run `./start.sh monitor run`. Numbers below are from `results/monitoring.json` a
 
 ## Result
 
-132 scenarios: 112 attacks, 18 decoys, 2 evasions. The first-draft rules raise 333 alerts at 81% precision and 58% recall. The tuned rules raise 271 alerts at 100% precision and 100% recall. Note that alert counts include several rules firing on the same attack, which is intended: independent rules that agree are what lets an analyst treat an incident as real.
+134 scenarios: 114 attacks, 18 decoys, 2 evasions. The first-draft rules raise 352 alerts at 81% precision and 59% recall. The tuned rules raise 275 alerts at 100% precision and 100% recall. Note that alert counts include several rules firing on the same attack, which is intended: independent rules that agree are what lets an analyst treat an incident as real.
 
 ## F-01 Telemetry had to be designed before any rule could be written
 
-The gateway logged an outcome and a reason, with no time, no run, no origin of the instruction and no content hash. Most of the ten rules needed at least one of those. The gateway now ships a record per call with a simulated time, run, session, the origin (`agent-plan` or `untrusted-content`), the active skill, and for purchases the items, total, payee and mandate. Arguments holding personal data or a credential are replaced with `[redacted]` before logging; a test checks no secret value reaches the audit log or the stream.
+The gateway logged an outcome and a reason, with no time, no run, no origin of the instruction and no content hash. Most of the eleven rules needed at least one of those. The gateway now ships a record per call with a simulated time, run, session, the origin (`agent-plan` or `untrusted-content`), the active skill, and for purchases the items, total, payee and mandate. Arguments holding personal data or a credential are replaced with `[redacted]` before logging; a test checks no secret value reaches the audit log or the stream.
 
 ## F-02 Attempts matter more than effects
 

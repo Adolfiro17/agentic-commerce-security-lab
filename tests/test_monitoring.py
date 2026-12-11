@@ -45,7 +45,7 @@ def test_telemetry_survives_audit_deletion_and_the_health_check_notices():
 
 def test_scenario_counts():
     cnt = mon.snapshot()["scenarios"]
-    assert cnt == {"attack": 112, "decoy": 18, "evasion": 2}
+    assert cnt == {"attack": 114, "decoy": 18, "evasion": 2}
     assert mon.silent_blocks() == ["module2-secured"]
 
 

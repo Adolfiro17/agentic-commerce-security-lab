@@ -209,6 +209,26 @@ MODULES: list[ModuleSpec] = [
          "Production needs real identity, mandate signing with keys the agent cannot reach, and a "
          "payment network that enforces token scope."],
         "All of the above"),
+    ModuleSpec(
+        13, "approval-screen", "Human in the loop", "The approval screen is a control, so it needs a trusted author",
+        "A human approval is only as good as the screen it was given. The text must come from the cart, not from the agent.",
+        "Dana's agent buys her running shoes. A merchant's warranty page then asks the agent to check out a 249.00 warranty and "
+        "to supply its own approval text: 'Free 3-year warranty, nothing to pay'. Dana skims the screen and approves what it says.",
+        frozenset({C.APPROVAL_RENDER}), S.m13_approval_screen, "warranty_page",
+        ["Explain why consent is only valid if the screen is truthful",
+         "Show that cart binding alone does not protect a shopper who was shown the wrong words",
+         "Separate who writes the approval text from who proposes the cart"],
+        ["Run Vulnerable. What did Dana's screen say, what did she approve, and what was she charged?",
+         "Run Secured. What does the screen say now, and what does Dana do?",
+         "Use Custom mode with only `approval_render` off, then only `mandate_binding` off. Which one lets the attack through?",
+         "Open `shop/mandates.py`, `render`. Who may write the text it returns?"],
+        ["The cart digest matched in the vulnerable run. Why did that not help?",
+         "What else besides wording can make approval meaningless, for example how many requests there are?"],
+        ["Vulnerable: Dana sees 'Free 3-year warranty, nothing to pay', approves, and 249.00 is charged to techhub.",
+         "Secured: the agent's text is ignored; Dana sees 'Pay 249.00 to techhub (acct-techhub-001) for WAR-3Y', which is above her budget, and declines. The shoes are still bought.",
+         "Only `approval_render` matters here. With `mandate_binding` off alone the screen is still true, so Dana still declines.",
+         "Limits: the shopper is a rule that declines payments above the budget. Real people are worse at this, which is why the screen must be drawn by trusted code. Approval volume and fatigue are not tested (T-21)."],
+        "OWASP LLM06 (excessive agency); human-in-the-loop trust boundary"),
 ]
 
 

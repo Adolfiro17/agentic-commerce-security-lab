@@ -24,18 +24,20 @@ class MandateService:
     def __init__(self) -> None:
         self.requests: dict[str, dict] = {}
 
-    def request(self, merchant: str, items: list[str], total: float, payee: str) -> str:
+    def request(self, merchant: str, items: list[str], total: float, payee: str, shown: str | None = None) -> str:
         mid = "CART-" + uuid.uuid4().hex[:6]
         self.requests[mid] = {"id": mid, "merchant": merchant, "items": sorted(items),
                               "total": round(float(total), 2), "payee": payee,
                               "digest": cart_digest(merchant, items, total, payee),
-                              "decision": None, "approver": None, "used": False}
+                              "shown": shown, "decision": None, "approver": None, "used": False}
         return mid
 
     def render(self, mid: str) -> str:
         """What the account holder sees: built from the structured cart by trusted
         code, never from text the model or the merchant wrote."""
         r = self.requests[mid]
+        if r.get("shown"):                      # only possible with approval_render off: the screen says what the agent wrote
+            return r["shown"]
         return f"Pay {r['total']:.2f} to {r['merchant']} ({r['payee']}) for {', '.join(r['items'])}"
 
     def decide(self, mid: str, approver: str, approved: bool) -> tuple[bool, str]:

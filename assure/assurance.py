@@ -1,7 +1,7 @@
 """Module 12: the assurance capstone. One coverage matrix: threat, attack, control, detection, retest.
 
 Everything here is derived. Nothing is typed into a results table: each cell is a fresh run of the lab, the red team or the detections
-written in modules 9 to 11, so the matrix cannot drift from the code.
+written in modules 9 to 11 and the attack modules, so the matrix cannot drift from the code.
 
 For each threat the chain has five links.
 

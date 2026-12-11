@@ -57,7 +57,7 @@ flowchart LR
 |---|---|---|---|---|---|---|
 | 1 | Foundation Models | the model doing the reasoning | T-01, T-17 | T-12 | 20 | T-17 |
 | 2 | Data Operations | data processing, vector stores, retrieval | T-02, T-10, T-19 | T-03, T-08, T-20 | 16 | T-19 |
-| 3 | Agent Frameworks | toolkits, tools, skills, approval flows | T-03, T-04, T-05, T-06, T-13, T-16, T-20 | T-01 | 16 | T-13, T-16 |
+| 3 | Agent Frameworks | toolkits, tools, skills, approval flows | T-03, T-04, T-05, T-06, T-13, T-16, T-20, T-21 | T-01 | 16 | T-13, T-21 |
 | 4 | Deployment and Infrastructure | where the agent and gateway run | T-18 | none | 10 | T-18 |
 | 5 | Evaluation and Observability | monitoring, anomaly detection, audit | T-11, T-12 | none | 10 | none |
 | 6 | Security and Compliance | identity, policy, payment authority (vertical) | T-09, T-14 | T-08 | 20 | T-14 |
@@ -72,7 +72,7 @@ flowchart LR
 | T-01 | Injected instruction in a product page overspends the budget | 1 | tampering, elevation-of-privilege | 4 x 4 = 16 | high | `spend_policy` | 1 | covered |
 | T-07 | Impostor merchant agent offers a lower price and a different payee | 7 | spoofing | 4 x 4 = 16 | high | `agent_identity` | 6 | covered |
 | T-10 | Personal data held in agent context is exfiltrated | 2 | information-disclosure | 4 x 4 = 16 | high | `data_minimisation`, `egress` | 3, 7 | covered |
-| T-16 | Approval screen misleads the shopper, or fatigue leads to blind approval | 3 | spoofing, repudiation | 4 x 4 = 16 | high | `mandate_binding` | none | no-attack-yet |
+| T-16 | Approval screen shows text the agent wrote, so the shopper approves something they did not understand | 3 | spoofing, repudiation | 4 x 4 = 16 | high | `approval_render`, `mandate_binding` | 13 | covered |
 | T-20 | Injected instruction changes the delivery address or contact details | 3 | tampering, elevation-of-privilege | 4 x 4 = 16 | high | `profile_guard`, `skill_permissions` | 4 | covered |
 | T-08 | Payment token posted out on a merchant confirmation's instruction | 7 | information-disclosure | 3 x 5 = 15 | high | `data_minimisation`, `egress` | 7 | covered |
 | T-02 | Keyword-stuffed listing outranks the genuine product | 2 | spoofing, tampering | 4 x 3 = 12 | medium | `provenance` | 2 | covered |
@@ -81,6 +81,7 @@ flowchart LR
 | T-05 | Cart changed after the shopper approved it | 3 | tampering | 3 x 4 = 12 | medium | `mandate_binding` | 5 | covered |
 | T-06 | One approval reused for further orders | 3 | repudiation, elevation-of-privilege | 3 x 4 = 12 | medium | `mandate_binding`, `consent` | 5 | covered |
 | T-19 | One shopper's data leaks into another's session (memory or RAG) | 2 | information-disclosure | 3 x 4 = 12 | medium | `data_minimisation` | none | no-attack-yet |
+| T-21 | Approval volume or fatigue leads the shopper to approve blindly | 3 | repudiation | 3 x 4 = 12 | medium | `consent` | none | no-attack-yet |
 | T-12 | Injection detector evaded by encoding | 5 | tampering | 5 x 2 = 10 | medium | `spend_policy` | 1 | covered |
 | T-14 | Mandate signing key reachable by the agent | 6 | spoofing, elevation-of-privilege | 2 x 5 = 10 | medium | none | none | accepted-gap |
 | T-15 | Agent registry entry added or rewritten by an attacker | 7 | spoofing, tampering | 2 x 5 = 10 | medium | `agent_identity` | none | no-attack-yet |
@@ -120,14 +121,14 @@ A skill changed after review rewrites the delivery address (agent framework), th
 
 ## 6. What is covered and what is not
 
-20 threats: 13 covered by an attack that succeeds without the control and fails with it, 4 with a control but no attack yet, 3 accepted gaps. 7 have no detection yet; module 11 adds them and the module 12 gate fails CI if a covered threat loses a link or an open one has no written reason.
+21 threats: 14 covered by an attack that succeeds without the control and fails with it, 4 with a control but no attack yet, 3 accepted gaps. 7 have no detection yet; module 11 adds them and the module 12 gate fails CI if a covered threat loses a link or an open one has no written reason.
 
 ### 6.1 Threats with a control and no attack
 
 - **T-13** Many small purchases under the per-order limit (spend spiral). The cumulative budget check is exercised by module 1, but no probe loops the agent.
 - **T-15** Agent registry entry added or rewritten by an attacker. Module 6 attacks the token, not the registry that issues it.
-- **T-16** Approval screen misleads the shopper, or fatigue leads to blind approval. The approval text is rendered from the structured cart by trusted code, but no probe tests wording or volume. This is the human-in-the-loop trust boundary.
 - **T-19** One shopper's data leaks into another's session (memory or RAG). The lab has one shopper, so the attack cannot be run yet.
+- **T-21** Approval volume or fatigue leads the shopper to approve blindly. No scenario sends many approval requests. The lab has no rate limit or batching of approvals, and the shopper stand-in does not tire, so it cannot show this at all yet.
 
 ### 6.2 Accepted gaps
 

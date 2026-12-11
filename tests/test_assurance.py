@@ -24,7 +24,7 @@ def test_one_row_per_threat_ranked_by_risk():
 
 def test_every_covered_threat_is_assured_and_nothing_is_broken():
     s = asr.summary()
-    assert s["broken"] == 0 and s["assured"] == 13 and s["untested"] == 4 and s["accepted_gap"] == 3
+    assert s["broken"] == 0 and s["assured"] == 14 and s["untested"] == 4 and s["accepted_gap"] == 3
     assert all(r["verdict"] == "assured" for r in rows().values() if r["status"] == "covered")
 
 
@@ -35,7 +35,7 @@ def test_assured_means_all_five_links_hold():
 
 
 def test_the_known_open_high_risk_threats_are_named():
-    assert set(asr.summary()["high_risk_open"]) == {"T-16", "T-17"}
+    assert set(asr.summary()["high_risk_open"]) == {"T-17"}
 
 
 def test_open_threats_carry_a_reason():

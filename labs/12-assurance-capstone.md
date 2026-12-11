@@ -34,7 +34,7 @@ brings the damage down again on a retest, a detection fires on the attack, and t
 
 ## 5. Tasks
 
-1. Run `assure matrix`. Which two high-risk threats are still open, and why is each open?
+1. Run `assure matrix`. Which high-risk threat is still open, and why?
 2. Run `assure show` on T-09, then on T-20. What does the retest add that the control link does not?
 3. Switch off `profile_guard` in `shop/controls.py` (or remove T-20's detection from `threatmodel/threats.yaml`) and run the gate. Which link fails, and what does the message say?
 4. Pick an open threat. Describe the attack, the probe and the rule you would add to move it to assured.
@@ -42,6 +42,6 @@ brings the damage down again on a retest, a detection fires on the attack, and t
 
 ## 6. Discussion
 
-* The matrix says 67% of risk is assured. What would make that number misleading?
+* The matrix says 70% of risk is assured. What would make that number misleading?
 * Who should decide that a high-risk gap is accepted, and when should the decision expire?
 * The evasions from module 11 are not in the matrix. Should they be?

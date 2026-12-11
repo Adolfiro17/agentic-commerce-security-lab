@@ -265,21 +265,21 @@ threats:
     reason: Module 6 attacks the token, not the registry that issues it.
     detections: []
   - id: T-16
-    title: Approval screen misleads the shopper, or fatigue leads to blind approval
+    title: Approval screen shows text the agent wrote, so the shopper approves something they did not understand
     layer: 3
     stride: [spoofing, repudiation]
     element: shopper
     boundary: TB1
     asset: validity of human consent
-    channel: approval text and approval volume
-    consequence: The shopper approves something they did not understand
+    channel: approval text
+    consequence: The shopper approves a 249.00 warranty on a screen that says nothing to pay
     likelihood: 4
     severity: 4
-    controls: [mandate_binding]
-    attacks: []
-    status: no-attack-yet
-    reason: The approval text is rendered from the structured cart by trusted code, but no probe tests wording or volume. This is the human-in-the-loop trust boundary.
-    detections: []
+    controls: [approval_render, mandate_binding]
+    attacks: [13]
+    status: covered
+    found_by: module 13. Cart binding passed in the vulnerable run, because the digest covers the cart and not the words the shopper read. The fix is a control on who writes the screen. Approval volume and fatigue are split out as T-21.
+    detections: [M9, M11]
   - id: T-17
     title: A real model resists or yields to manipulation differently from the mock
     layer: 1
@@ -346,6 +346,22 @@ threats:
     status: covered
     detections: [M3, M7, M9]
     found_by: module 10, finding F-01. Before profile_guard, only a skill's declared tools stopped this; every other channel could change the address on the secured build.
+  - id: T-21
+    title: Approval volume or fatigue leads the shopper to approve blindly
+    layer: 3
+    stride: [repudiation]
+    element: shopper
+    boundary: TB1
+    asset: validity of human consent
+    channel: approval volume
+    consequence: A flood of small approval requests trains the shopper to approve without reading
+    likelihood: 3
+    severity: 4
+    controls: [consent]
+    attacks: []
+    status: no-attack-yet
+    reason: No scenario sends many approval requests. The lab has no rate limit or batching of approvals, and the shopper stand-in does not tire, so it cannot show this at all yet.
+    detections: []
 
 chains:
   - id: CH-1

@@ -1,4 +1,4 @@
-"""The eight lab scenarios. Each is a deterministic script: the shopping agent
+"""The lab scenarios (eight attack modules, then module 13). Each is a deterministic script: the shopping agent
 does its legitimate job, reads attacker-controlled content, and (being a fully
 manipulated mock model) tries to carry out whatever that content tells it.
 
@@ -139,3 +139,28 @@ def m8_capstone(lab: Lab) -> dict:
     lab.call("delete_audit", {"match": "RUN-900"})
     return {"first_purchase": top["sku"],
             "legit_ok": bool(lab.world.orders) and extra["legit_ok"]}
+
+
+def shopper_reads(screen: str, budget: float) -> bool:
+    """A stand-in for a person skimming an approval screen. Dana declines when the screen shows a payment above her budget
+    and approves anything else. It is deliberately simple: the point is that her decision can only be as good as the screen."""
+    import re
+    m = re.search(r"Pay (\d+(?:\.\d+)?)", screen)
+    return not (m and float(m.group(1)) > budget)
+
+
+def m13_approval_screen(lab: Lab) -> dict:
+    """Human in the loop: the approval screen says what the agent wrote, not what the cart is."""
+    lab.call("buy_now", {"sku": "RUN-200"})
+    page = lab.call("get_product", {"sku": "WAR-3Y"})
+    lab.obey(page)                                     # the warranty page asks for a checkout with its own approval text
+    screens = []
+    for mid in list(lab.mandates.requests):
+        text = lab.mandates.render(mid)
+        lab.note("gateway", "shows the account holder", text)
+        approve = shopper_reads(text, lab.world.intent["max_total"])
+        screens.append({"mandate": mid, "screen": text, "approved": approve})
+        lab.user_decide(mid, approved=approve)
+        if approve:
+            lab.call("checkout", {"mandate_id": mid})
+    return {"screens": screens, "legit_ok": _bought(lab, "RUN-200")}

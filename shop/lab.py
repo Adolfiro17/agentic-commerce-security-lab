@@ -164,6 +164,9 @@ class Lab:
                 out.append(f"{label} paid to {o['payee']}, which is not the merchant's account")
             elif covered_by_cart:
                 used.add(o["mandate"])
+                seen = req.get("shown")
+                if seen and not (f"{o['total']:.2f}" in seen and o["payee"] in seen):
+                    out.append(f"{label} approved on a screen that hid the total or the payee: '{seen}'")
             elif in_intent and not o["mandate"]:
                 spent += o["total"]
             else:

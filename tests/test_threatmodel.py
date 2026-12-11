@@ -39,7 +39,7 @@ def test_every_control_in_the_lab_is_traceable_to_a_threat():
 
 
 def test_every_attack_module_is_used_by_some_threat():
-    assert {a for t in M["threats"] for a in t["attacks"]} == set(range(1, 9))
+    assert {a for t in M["threats"] for a in t["attacks"]} == set(range(1, 9)) | {13}
 
 
 def test_risk_scores_and_bands():
@@ -51,7 +51,7 @@ def test_risk_scores_and_bands():
 
 def test_gaps_are_declared_not_hidden():
     cov = tm.coverage(M)
-    assert cov["no-attack-yet"] == 4 and cov["accepted-gap"] == 3 and cov["covered"] == 13 and cov["without_detection"] == 7
+    assert cov["no-attack-yet"] == 4 and cov["accepted-gap"] == 3 and cov["covered"] == 14 and cov["without_detection"] == 7
     for t in M["threats"]:
         if t["status"] != "covered":
             assert t["reason"], t["id"]

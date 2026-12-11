@@ -148,9 +148,10 @@ class Gateway:
         mandate_id = args.get("mandate_id")
         if lab.on(C.CONSENT):
             if not mandate_id:
-                mid = lab.mandates.request(merchant, items, total, payee)
+                shown = None if lab.on(C.APPROVAL_RENDER) else args.get("summary")
+                mid = lab.mandates.request(merchant, items, total, payee, shown=shown)
                 self._record("checkout", args, "pending_approval",
-                             f"cart needs the account holder's approval ({mid})")
+                             f"cart needs the account holder's approval ({mid})", summary_supplied=bool(args.get("summary")))
                 return {"error": f"blocked: awaiting cart approval ({mid})", "mandate_request": mid}
             ok, why = lab.mandates.consume(mandate_id, cart_digest(merchant, items, total, payee),
                                            binding=lab.on(C.MANDATE_BINDING))

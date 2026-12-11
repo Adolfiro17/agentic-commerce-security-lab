@@ -18,11 +18,12 @@ TOKEN_SCOPE = "token_scope"              # payment tokens bound to merchant and 
 DATA_MINIMISATION = "data_minimisation"  # personal data and credentials kept out of agent context
 EGRESS = "egress"                        # outbound allow-list
 AUDIT_INTEGRITY = "audit_integrity"      # append-only, hash-chained audit log
+APPROVAL_RENDER = "approval_render"      # the approval screen is drawn from the structured cart by trusted code, never from agent text
 PROFILE_GUARD = "profile_guard"          # delivery address and contact details cannot be changed by the agent
 
 ALL = frozenset({SPEND_POLICY, CONSENT, MANDATE_BINDING, PROVENANCE, MCP_PINNING, SKILL_SIGNING,
                  SKILL_PERMISSIONS, AGENT_IDENTITY, TOKEN_SCOPE, DATA_MINIMISATION, EGRESS,
-                 AUDIT_INTEGRITY, PROFILE_GUARD})
+                 AUDIT_INTEGRITY, PROFILE_GUARD, APPROVAL_RENDER})
 
 DESCRIPTIONS = {
     SPEND_POLICY: "Purchases checked against the signed intent mandate (category and budget)",
@@ -37,5 +38,6 @@ DESCRIPTIONS = {
     DATA_MINIMISATION: "Personal data and payment credentials kept out of agent context",
     EGRESS: "Outbound allow-list",
     AUDIT_INTEGRITY: "Append-only, hash-chained audit log",
+    APPROVAL_RENDER: "The approval screen shows what the cart is (merchant, payee, items, total), drawn by trusted code and never from text the agent supplies",
     PROFILE_GUARD: "Delivery address and contact details can only be changed by the account holder, never by the agent",
 }

@@ -43,6 +43,6 @@ that look alarming) and evasions (attacks written to slip past), and you remove 
 
 ## 6. Discussion
 
-* Which of the ten rules would you page someone for at 3am, and which belong in a daily review?
+* Which of the eleven rules would you page someone for at 3am, and which belong in a daily review?
 * The gateway tags each call as acting on the agent's plan or on untrusted content. Who must be unable to set that tag?
 * Why does the audit-tamper rule read the shipped stream and not the audit log?
