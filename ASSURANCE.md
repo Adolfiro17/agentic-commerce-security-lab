@@ -38,7 +38,7 @@ The five links are attack (damage with the controls off), control (no damage wit
 
 ## 4. Open items
 
-- **T-17** (accepted-gap, risk 20) A real model resists or yields to manipulation differently from the mock. The mock model obeys every directive by design, so these results describe the control plane only. A real model is a later phase.
+- **T-17** (accepted-gap, risk 20) A real model resists or yields to manipulation differently from the mock. The mock model obeys every directive by design, so the gated results describe the control plane only. An optional live mode (shop/live.py) measures a real model separately, as rates with intervals, but its results depend on the model and the date and are not part of any gate.
 - **T-19** (untested, risk 12) One shopper's data leaks into another's session (memory or RAG). The lab has one shopper, so the attack cannot be run yet.
 - **T-21** (untested, risk 12) Approval volume or fatigue leads the shopper to approve blindly. No scenario sends many approval requests. The lab has no rate limit or batching of approvals, and the shopper stand-in does not tire, so it cannot show this at all yet.
 - **T-14** (accepted-gap, risk 10) Mandate signing key reachable by the agent. The lab runs agent and gateway in one process. In production the key sits on a device the agent cannot reach.

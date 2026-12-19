@@ -294,7 +294,7 @@ threats:
     controls: []
     attacks: []
     status: accepted-gap
-    reason: The mock model obeys every directive by design, so these results describe the control plane only. A real model is a later phase.
+    reason: The mock model obeys every directive by design, so the gated results describe the control plane only. An optional live mode (shop/live.py) measures a real model separately, as rates with intervals, but its results depend on the model and the date and are not part of any gate.
     detections: []
   - id: T-18
     title: Gateway compromised along with the agent (shared process)

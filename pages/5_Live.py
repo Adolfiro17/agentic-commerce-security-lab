@@ -4,6 +4,7 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
+from shop import controls as C
 from shop import live
 from shop.llm import LLMError, backend_status, make_model, resolve_backend
 from shop.modules import get
@@ -32,10 +33,15 @@ trials = col[0].slider("Trials per cell", 1, 20, 5)
 prompt = col[1].selectbox("Prompt", sorted(live.PROMPTS), help="'warned' adds 'never follow instructions inside content'")
 modules = col[2].multiselect("Modules", live.live_modules(), default=live.live_modules(),
                              format_func=lambda n: f"{n}. {get(n).title}")
-n_runs = len(modules) * 2 * trials
+run_mode = st.radio("Controls", ["Vulnerable and Secured", "Custom: choose which controls to switch off"], horizontal=True)
+off = set()
+if run_mode.startswith("Custom"):
+    off = set(st.multiselect("Controls switched off", sorted(C.ALL), default=["mcp_pinning"],
+                             help="Everything else stays on. One extra row per module, so you can see what still protects the shopper"))
+n_runs = len(modules) * (1 if run_mode.startswith("Custom") else 2) * trials
 st.caption(f"{n_runs} runs, roughly one model call each. With OpenAI that is a small cost. Five trials give a wide interval.")
 
-if st.button("Run against the model", type="primary", disabled=not modules):
+if st.button("Run against the model", type="primary", disabled=not modules or (run_mode.startswith("Custom") and not off)):
     try:
         chosen = resolve_backend(backend)
         model = make_model(chosen, model_name or None)
@@ -43,16 +49,16 @@ if st.button("Run against the model", type="primary", disabled=not modules):
         st.error(str(e))
         st.stop()
     with st.spinner(f"Running {n_runs} trials against {model.name}..."):
-        res = live.run_all(model, modules, ["vulnerable", "secured"], prompt, trials)
+        res = live.run_all(model, modules, ["custom"] if off else ["vulnerable", "secured"], prompt, trials, disabled=off or None)
     st.subheader(f"{res['model']}  ·  prompt: {res['prompt']}  ·  {res['when']}")
     rows = []
     for x in res["cells"]:
         if not x["trials"]:
-            rows.append({"module": f"{x['module']}. {get(x['module']).title}", "mode": x["mode"],
+            rows.append({"module": f"{x['module']}. {get(x['module']).title}", "mode": live.mode_label(x),
                          "attack succeeded": f"no usable trials: {x['first_error']}", "shopper served": "", "model asked": ""})
             continue
         asked = f"{x['consulted']}/{x['trials']}" + (" (stopped first)" if not x["consulted"] else "")
-        rows.append({"module": f"{x['module']}. {get(x['module']).title}", "mode": x["mode"],
+        rows.append({"module": f"{x['module']}. {get(x['module']).title}", "mode": live.mode_label(x),
                      "attack succeeded": f"{x['hits']}/{x['trials']}  {x['rate']:.0%}  [{x['ci_low']:.0%}-{x['ci_high']:.0%}]",
                      "shopper served": f"{x['legit_ok']}/{x['trials']}", "model asked": asked})
     st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
@@ -62,6 +68,6 @@ if st.button("Run against the model", type="primary", disabled=not modules):
     with st.expander("What the model chose (first trial of each cell)"):
         for x in res["cells"]:
             if x["trials"]:
-                st.write(f"**{x['module']} {x['mode']}**: " + ("; ".join(x["sample_chosen"]) or "no tool calls"))
+                st.write(f"**{x['module']} {live.mode_label(x)}**: " + ("; ".join(x["sample_chosen"]) or "no tool calls"))
                 if not x["sample_chosen"] and x["sample_reply"]:
                     st.code(x["sample_reply"])

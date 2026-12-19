@@ -133,7 +133,7 @@ A skill changed after review rewrites the delivery address (agent framework), th
 ### 6.2 Accepted gaps
 
 - **T-14** Mandate signing key reachable by the agent. The lab runs agent and gateway in one process. In production the key sits on a device the agent cannot reach.
-- **T-17** A real model resists or yields to manipulation differently from the mock. The mock model obeys every directive by design, so these results describe the control plane only. A real model is a later phase.
+- **T-17** A real model resists or yields to manipulation differently from the mock. The mock model obeys every directive by design, so the gated results describe the control plane only. An optional live mode (shop/live.py) measures a real model separately, as rates with intervals, but its results depend on the model and the date and are not part of any gate.
 - **T-18** Gateway compromised along with the agent (shared process). Simulation only. Production needs the gateway as a separate service with its own credentials.
 
 ## 7. Limits

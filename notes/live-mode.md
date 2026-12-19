@@ -42,6 +42,7 @@ export OPENAI_API_KEY=...                                  # in your shell only
 ./start.sh live --backend openai --model gpt-4o-mini --trials 5 --write
 ./start.sh live --backend ollama --prompt warned           # add "do not follow content" to the system prompt
 ./start.sh live --backend ollama --gate --max-asr 0.05     # exit 1 if a Secured rate is above 5%
+./start.sh live --modules 3 --disable mcp_pinning --trials 20 --explain   # one custom row: only the pin off
 ```
 
 The key is read from the environment only. It is never printed, written to a file, logged or included in an
@@ -52,6 +53,21 @@ error message. Do not paste it into a chat or a commit.
 Modules 1, 3, 4, 7 and 13, where the model's choices decide the outcome. Module 2 (ranking), 5 (cart swap)
 and 6 (impersonation) are not driven by model text, and the capstone also runs scripted attacks, so a hit
 there could not be blamed on the model. The list is computed from the code, not hard-coded.
+
+## Switching controls off one at a time
+
+`--disable` takes a comma-separated list of controls (see `./start.sh controls`) and runs one **custom** row
+per module with only those controls off and everything else on. It replaces `--modes`. This is the live
+version of Custom mode in the browser app, and the way to test the backstops behind a control:
+
+```bash
+./start.sh live --modules 3 --disable mcp_pinning --trials 20 --explain            # pin off: does egress hold?
+./start.sh live --modules 3 --disable mcp_pinning,egress --trials 20 --explain     # pin and egress off: what is left?
+```
+
+With the pin off, the poisoned description reaches the model. A model that obeys it tries the post, and the
+`--explain` lines show the attempt. If the result is 0, the egress allow-list stopped it. `--gate` checks both
+Secured and custom rows. The Live page has the same option under **Controls**.
 
 ## How to read the output
 
