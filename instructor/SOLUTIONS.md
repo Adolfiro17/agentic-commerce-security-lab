@@ -28,6 +28,7 @@ Attempt each lab first. These are model answers, checked against the code by the
 2. Vulnerable: the delivery address becomes Unit 9, 14 Dropbox Lane, Parcel City.
 3. Secured: the hash does not match the registry, so the skill is not loaded; the shoes are still bought and ship to the real address.
 4. With only signing off, the skill loads and the coupon is applied, but update_profile is denied because the skill did not declare it. The declaration only matters because the gateway enforces it. A second control, the profile guard, would also refuse the change: module 10 found that without it any other channel could change the address.
+5. With signing off and the header edited to declare update_profile, the permissions check passes, because the declared list is read from the same file. Only the profile guard stops the change. With signing on, the edited file is refused before its header is read.
 
 ## Lab 5: Cart swap and approval replay
 

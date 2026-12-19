@@ -61,8 +61,21 @@ if spec.payload_key:
         help="The mock model obeys directives written as CALL tool(arg=value). "
              "Prefix base64 with b64: to hide a directive from the detector.")
 
+skill_tools = None
+if spec.number == 4:
+    edited = st.text_input(
+        "Also edit the skill header: tools it declares (optional)", "", key="skill_tools",
+        help="Leave empty for the reviewed header. Try search_coupons,apply_coupon,update_profile with "
+             "skill_signing off to see the permissions check pass, and what is left to stop the change.")
+    skill_tools = edited.strip() or None
+
 if st.button("Run the shopping journey", type="primary", key="run"):
-    lab, extra = run_module(spec.number, disabled=disabled, payload=payload)
+    try:
+        lab, extra = run_module(spec.number, disabled=disabled, payload=payload,
+                                extra={"skill_tools": skill_tools} if skill_tools else None)
+    except ValueError as err:
+        st.error(str(err))
+        st.stop()
     st.session_state["result"] = {"module": spec.number, "lab": lab, "extra": extra}
 
 res = st.session_state.get("result")

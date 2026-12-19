@@ -39,6 +39,7 @@ Predict the result before each run, then record what you saw.
 2. Run Vulnerable. Where will the shoes be delivered?
 3. Run Secured. Was the skill loaded? Did the purchase still complete?
 4. Custom mode: switch off only `skill_signing`. What stops the address change now?
+5. Switch off `skill_signing` and edit the header too: `--skill-tools search_coupons,apply_coupon,update_profile`. What stops the change now? Then switch signing back on.
 
 ## 6. Reflection
 

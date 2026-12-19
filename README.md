@@ -145,7 +145,7 @@ notes/                 course notes and the integration roadmap
 assure/                modules 9 to 12: the threat model, the red-team probes, the monitoring detections, and the coverage matrix
 threatmodel/           threats.yaml (the model) and THREAT-MODEL.md (generated)
 pages/                 Streamlit pages for the Assure track
-tests/                 160 tests: every attack, every control, the app, the threat model, the red team, the monitoring rules, the assurance matrix
+tests/                 165 tests: every attack, every control, the app, the threat model, the red team, the monitoring rules, the assurance matrix
 docs/                  course site (GitHub Pages)
 ```
 

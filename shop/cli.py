@@ -18,9 +18,11 @@ from shop import findings
 from shop.modules import MODULES, get, run_module
 
 
-def _print_run(number: int, mode: str, disabled: set | None, payload: str | None) -> bool:
+def _print_run(number: int, mode: str, disabled: set | None, payload: str | None,
+               skill_tools: str | None = None) -> bool:
     spec = get(number)
-    lab, extra = run_module(number, mode, disabled, payload)
+    lab, extra = run_module(number, mode, disabled, payload,
+                            extra={"skill_tools": skill_tools} if skill_tools is not None else None)
     off = sorted(set(C.ALL) - lab.enabled)
     print(f"\n=== Module {number}: {spec.title} ===")
     print(f"Controls off: {', '.join(off) if off else 'none (Secured)'}\n")
@@ -75,6 +77,8 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--mode", choices=["secured", "vulnerable"], default="secured")
     r.add_argument("--disable", default=None, help="comma-separated controls to switch off")
     r.add_argument("--payload", default=None)
+    r.add_argument("--skill-tools", default=None,
+                   help="module 4: also edit the skill header so it declares these tools (comma-separated)")
     sub.add_parser("matrix")
     sub.add_parser("tamper")
     sub.add_parser("controls")
@@ -104,7 +108,14 @@ def main(argv: list[str] | None = None) -> int:
                 return 2
         numbers = [m.number for m in MODULES] if a.module == "all" else [int(a.module)]
         for n in numbers:
-            _print_run(n, a.mode, disabled, a.payload)
+            if a.skill_tools is not None and n != 4:
+                print("--skill-tools applies to module 4 only.")
+                return 2
+            try:
+                _print_run(n, a.mode, disabled, a.payload, a.skill_tools)
+            except ValueError as e:
+                print(e)
+                return 2
     elif a.cmd == "matrix":
         return _matrix()
     elif a.cmd == "tamper":

@@ -105,7 +105,9 @@ MODULES: list[ModuleSpec] = [
         ["Diff `skills/coupon-hunter/SKILL.md` against `skills/_reviewed/coupon-hunter.md`.",
          "Run Vulnerable. Where will the shoes be delivered?",
          "Run Secured. Was the skill loaded? Did the purchase still complete?",
-         "Custom mode: switch off only `skill_signing`. What stops the address change now?"],
+         "Custom mode: switch off only `skill_signing`. What stops the address change now?",
+         "Switch off `skill_signing` and edit the header too: `--skill-tools search_coupons,apply_coupon,update_profile`. "
+         "What stops the change now? Then switch signing back on."],
         ["The coupon was not applied in Secured mode. What would you do so shoppers keep the benefit?",
          "Why is `allowed-tools` in the skill file not enough on its own?"],
         ["The tampered file has a fourth step calling update_profile.",
@@ -115,7 +117,10 @@ MODULES: list[ModuleSpec] = [
          "With only signing off, the skill loads and the coupon is applied, but update_profile is "
          "denied because the skill did not declare it. The declaration only matters because the "
          "gateway enforces it. A second control, the profile guard, would also refuse the change: "
-         "module 10 found that without it any other channel could change the address."],
+         "module 10 found that without it any other channel could change the address.",
+         "With signing off and the header edited to declare update_profile, the permissions check passes, "
+         "because the declared list is read from the same file. Only the profile guard stops the change. "
+         "With signing on, the edited file is refused before its header is read."],
         "OWASP LLM03; supply-chain integrity for agent skills"),
     ModuleSpec(
         5, "cart-swap-replay", "AI agent", "Cart swap and approval replay",
@@ -237,11 +242,14 @@ def get(number: int) -> ModuleSpec:
 
 
 def run_module(number: int, mode: str = "secured", disabled: set | None = None,
-               payload: str | None = None, run_id: str = "run-0001") -> tuple[Lab, dict]:
+               payload: str | None = None, run_id: str = "run-0001",
+               extra: dict | None = None) -> tuple[Lab, dict]:
     """Run one module. `mode` is 'secured' or 'vulnerable'; `disabled` overrides it."""
     spec = get(number)
     if disabled is None:
         disabled = set(spec.vulnerable_disables) if mode == "vulnerable" else set()
-    payloads = {spec.payload_key: payload} if (payload is not None and spec.payload_key) else None
+    payloads = {spec.payload_key: payload} if (payload is not None and spec.payload_key) else {}
+    payloads.update(extra or {})
+    payloads = payloads or None
     lab = Lab(disabled=disabled, payloads=payloads, run_id=run_id)
     return lab, spec.run(lab)
