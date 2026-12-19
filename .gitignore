@@ -4,3 +4,4 @@ __pycache__/
 shop_findings.jsonl
 shop_assessment.md
 .env
+results/live/

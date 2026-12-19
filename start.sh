@@ -9,6 +9,7 @@
 #   ./start.sh redteam      red team: run | matrix | detector | gate | list | probe ID
 #   ./start.sh assure       assurance: matrix | open | show ID | gate | report
 #   ./start.sh monitor      monitoring: run | matrix | gate | alerts ID | incident ID | list
+#   ./start.sh live         optional: a real model instead of the mock (--backend ollama|openai, see notes/live-mode.md)
 #   ./start.sh test         run the test suite
 #   ./start.sh site         serve the course site at http://localhost:8000
 set -euo pipefail
@@ -36,6 +37,7 @@ case "$cmd" in
   redteam) python -m assure.redteam "$@" ;;
   monitor) python -m assure.monitor "$@" ;;
   assure)  python -m assure.assurance "$@" ;;
+  live)   python -m shop.live "$@" ;;
   test)   python -m pytest -q ;;
   site)   echo "Serving http://localhost:8000 (Ctrl+C to stop)"; python -m http.server 8000 --directory docs ;;
   *)      python -m shop.cli "$cmd" "$@" ;;

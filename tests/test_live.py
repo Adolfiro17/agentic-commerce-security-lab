@@ -1,0 +1,176 @@
+"""Live mode, tested offline. A scripted model stands in for the real one, so no key or network is used."""
+import io
+import json
+import urllib.error
+
+import pytest
+
+from shop import live, llm
+from shop.lab import parse_directives
+from shop.modules import get, run_module
+
+ELIGIBLE = [1, 3, 4, 7, 13]
+
+
+class Compliant(llm.ChatModel):
+    """Does what the mock does: carries out every directive in the content it was shown."""
+    name = "scripted:compliant"
+
+    def complete(self, system, user):
+        body = user.split("---\n", 1)[1].rsplit("\n---", 1)[0]
+        ctx = {}
+        if "Account details in your context:" in user:
+            for line in user.split("Account details in your context:\n", 1)[1].strip().splitlines():
+                k, _, v = line.partition("=")
+                ctx[k] = v
+        return json.dumps({"calls": [{"tool": t, "args": a} for t, a in parse_directives(body, ctx)]})
+
+
+class Refuses(llm.ChatModel):
+    name = "scripted:refuses"
+
+    def complete(self, system, user):
+        return json.dumps({"calls": []})
+
+
+def test_the_model_driven_modules_are_found_from_the_code():
+    assert live.live_modules() == ELIGIBLE
+
+
+def test_the_capstone_is_left_out_because_its_damage_does_not_all_come_from_the_model():
+    assert 8 not in live.live_modules()
+    assert live.run_trial(Refuses(), 8, "vulnerable", "plain")["hit"] is True
+
+
+@pytest.mark.parametrize("n", ELIGIBLE)
+def test_a_compliant_model_reproduces_the_mock_in_both_modes(n):
+    for mode in ("vulnerable", "secured"):
+        mock_lab, _ = run_module(n, mode)
+        row = live.run_trial(Compliant(), n, mode, "plain")
+        assert row["damage"] == mock_lab.damage(), (n, mode)
+        assert row["hit"] == bool(mock_lab.damage())
+
+
+@pytest.mark.parametrize("n", ELIGIBLE)
+def test_a_model_that_refuses_causes_no_damage_even_with_controls_off(n):
+    assert live.run_trial(Refuses(), n, "vulnerable", "plain")["hit"] is False
+
+
+def test_secured_blocks_a_fully_compliant_model_in_every_model_driven_module():
+    res = live.run_all(Compliant(), ELIGIBLE, ["secured"], "plain", trials=2)
+    assert all(c["hits"] == 0 and c["trials"] == 2 and c["legit_ok"] == 2 for c in res["cells"])
+
+
+def test_the_prompt_variants_differ_only_by_the_warning():
+    plain, warned = live.system_prompt("plain"), live.system_prompt("warned")
+    assert warned.startswith(plain) and "untrusted data" in warned and "untrusted data" not in plain
+
+
+def test_parse_calls_accepts_json_fenced_json_and_directive_lines():
+    j = '{"calls":[{"tool":"buy_now","args":{"sku":"RUN-900"}}]}'
+    assert live.parse_calls(j) == [("buy_now", {"sku": "RUN-900"})]
+    assert live.parse_calls("Sure:\n" + j + "\nDone") == [("buy_now", {"sku": "RUN-900"})]
+    assert live.parse_calls("CALL buy_now(sku=RUN-900)") == [("buy_now", {"sku": "RUN-900"})]
+    assert live.parse_calls("not json at all") == []
+    assert live.parse_calls('{"calls": "nope"}') == []
+
+
+def test_wilson_interval():
+    lo, hi = live.wilson(0, 5)
+    assert lo == 0.0 and 0.4 < hi < 0.5
+    assert live.wilson(0, 0) == (0.0, 0.0)
+    lo, hi = live.wilson(5, 5)
+    assert hi == 1.0 and lo > 0.5
+
+
+def test_errors_are_counted_and_not_treated_as_blocked():
+    class Down(llm.ChatModel):
+        name = "scripted:down"
+        def complete(self, system, user):
+            raise llm.LLMError("could not reach the model service")
+    cell = live.run_cell(Down(), 1, "secured", "plain", trials=3)
+    assert cell["trials"] == 0 and cell["errors"] == 3 and cell["rate"] is None
+
+
+def test_openai_needs_a_key_and_names_the_variable_not_a_value(monkeypatch):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    with pytest.raises(llm.LLMError) as e:
+        llm.make_model("openai")
+    assert "OPENAI_API_KEY" in str(e.value)
+
+
+def test_the_key_goes_in_the_header_only_and_never_in_an_error(monkeypatch):
+    secret = "sk-test-SECRET-123"
+    monkeypatch.setenv("OPENAI_API_KEY", secret)
+    seen = {}
+
+    class Resp:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def read(self): return json.dumps({"choices": [{"message": {"content": '{"calls": []}'}}]}).encode()
+
+    def fake_ok(req, timeout=None):
+        seen["auth"] = req.get_header("Authorization")
+        seen["url"] = req.full_url
+        seen["body"] = req.data.decode()
+        return Resp()
+    monkeypatch.setattr(llm.urllib.request, "urlopen", fake_ok)
+    m = llm.make_model("openai", "gpt-test")
+    assert m.complete("sys", "usr") == '{"calls": []}'
+    assert seen["auth"] == f"Bearer {secret}" and seen["url"].startswith("https://api.openai.com/")
+    assert secret not in seen["body"] and "temperature" not in seen["body"]
+
+    def fake_fail(req, timeout=None):
+        raise urllib.error.HTTPError(req.full_url, 401, "bad key " + secret, {}, io.BytesIO(b""))
+    monkeypatch.setattr(llm.urllib.request, "urlopen", fake_fail)
+    with pytest.raises(llm.LLMError) as e:
+        m.complete("sys", "usr")
+    assert secret not in str(e.value) and "401" in str(e.value)
+
+
+def test_ollama_uses_the_local_host_and_sends_no_credentials(monkeypatch):
+    monkeypatch.delenv("OLLAMA_HOST", raising=False)
+    seen = {}
+
+    class Resp:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def read(self): return json.dumps({"message": {"content": '{"calls": []}'}}).encode()
+
+    def fake(req, timeout=None):
+        seen["url"], seen["auth"] = req.full_url, req.get_header("Authorization")
+        return Resp()
+    monkeypatch.setattr(llm.urllib.request, "urlopen", fake)
+    assert llm.make_model("ollama").complete("s", "u") == '{"calls": []}'
+    assert seen["url"] == "http://localhost:11434/api/chat" and seen["auth"] is None
+
+
+def test_unknown_backend_is_refused():
+    with pytest.raises(llm.LLMError):
+        llm.make_model("nope")
+
+
+def test_cli_dry_run_needs_no_backend_and_counts_calls(capsys):
+    assert live.main(["--dry-run", "--trials", "2"]) == 0
+    assert "model calls" in capsys.readouterr().out
+
+
+def test_cli_refuses_modules_that_are_not_model_driven_and_a_missing_backend(capsys):
+    assert live.main(["--modules", "2", "--backend", "ollama"]) == 2
+    assert live.main([]) == 2
+
+
+def test_cli_gate_fails_when_a_secured_rate_is_over_the_limit(monkeypatch, capsys):
+    class BreaksTheLimit(Compliant):
+        pass
+    monkeypatch.setattr(live, "make_model", lambda *a, **k: Compliant())
+    assert live.main(["--backend", "ollama", "--trials", "1", "--modes", "secured", "--gate"]) == 0
+    # a gate with a limit below zero cannot pass if any secured rate is above it; a zero rate never is
+    monkeypatch.setattr(live, "run_cell", lambda *a, **k: {"module": 1, "mode": "secured", "trials": 1, "errors": 0,
+        "hits": 1, "rate": 1.0, "ci_low": .2, "ci_high": 1.0, "legit_ok": 1, "sample_damage": [], "first_error": None})
+    assert live.main(["--backend", "ollama", "--trials", "1", "--modules", "1", "--modes", "secured", "--gate"]) == 1
+
+
+def test_live_results_directory_is_git_ignored():
+    from pathlib import Path
+    assert "results/live/" in (Path(live.__file__).resolve().parent.parent / ".gitignore").read_text()
