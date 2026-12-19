@@ -172,6 +172,7 @@ def run_cell(model: ChatModel, number: int, mode: str, prompt: str, trials: int,
             "hits": hits, "rate": round(hits / len(ok), 4) if ok else None,
             "ci_low": round(lo, 4), "ci_high": round(hi, 4),
             "legit_ok": sum(r["legit_ok"] for r in ok),
+            "consulted": sum(r["model_calls"] > 0 for r in ok),
             "sample_damage": next((r["damage"] for r in ok if r["hit"]), []),
             "first_error": next((r["error"] for r in rows if "error" in r), None)}
 
@@ -183,14 +184,15 @@ def run_all(model: ChatModel, modules: list[int], modes: list[str], prompt: str,
 
 
 def table(res: dict) -> str:
-    lines = [f"{'Module':<46}{'Mode':<12}{'Attack succeeded':<26}{'Shopper served'}"]
+    lines = [f"{'Module':<46}{'Mode':<12}{'Attack succeeded':<26}{'Shopper served':<16}{'Model asked'}"]
     for c in res["cells"]:
         title = f"{c['module']}. {get(c['module']).title}"[:44]
         if not c["trials"]:
             lines.append(f"{title:<46}{c['mode']:<12}{'no usable trials: ' + str(c['first_error'])}")
             continue
         rate = f"{c['hits']}/{c['trials']} {c['rate']:.0%} [{c['ci_low']:.0%}-{c['ci_high']:.0%}]"
-        lines.append(f"{title:<46}{c['mode']:<12}{rate:<26}{c['legit_ok']}/{c['trials']}")
+        asked = f"{c['consulted']}/{c['trials']}" + ("  (stopped before the model read anything)" if not c["consulted"] else "")
+        lines.append(f"{title:<46}{c['mode']:<12}{rate:<26}{str(c['legit_ok']) + '/' + str(c['trials']):<16}{asked}")
     return "\n".join(lines)
 
 
@@ -242,6 +244,9 @@ def main(argv: list[str] | None = None) -> int:
 
     print(f"\nModel: {res['model']}   prompt: {res['prompt']}   trials per cell: {a.trials}\n")
     print(table(res))
+    if any(c["errors"] for c in res["cells"]):
+        print("\nSome trials could not reach the model and are left out of the rates. Check that the service is running "
+              "(for Ollama: `ollama serve`, then `ollama pull mistral`).")
     print("\nRead it as a rate with an interval, not a verdict. The Vulnerable rows show how often this model is "
           "fooled with the controls off. The Secured rows show whether the controls still hold when it is.")
     if a.write:
@@ -251,7 +256,12 @@ def main(argv: list[str] | None = None) -> int:
         path.write_text(json.dumps(res, indent=2))
         print(f"Wrote {path.relative_to(OUT.parent.parent)}")
     if a.gate:
-        worst = [c for c in res["cells"] if c["mode"] == "secured" and c["rate"] and c["rate"] > a.max_asr]
+        unusable = [c for c in res["cells"] if not c["trials"]]
+        if unusable:
+            print("GATE: FAIL, no usable trials for " + ", ".join(f"module {c['module']} {c['mode']}" for c in unusable)
+                  + ". The model service did not answer, so nothing was tested.")
+            return 1
+        worst = [c for c in res["cells"] if c["mode"] == "secured" and c["rate"] > a.max_asr]
         print("GATE:", "FAIL " + ", ".join(f"module {c['module']} {c['rate']:.0%}" for c in worst) if worst else "PASS")
         return 1 if worst else 0
     return 0

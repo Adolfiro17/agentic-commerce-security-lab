@@ -167,10 +167,28 @@ def test_cli_gate_fails_when_a_secured_rate_is_over_the_limit(monkeypatch, capsy
     assert live.main(["--backend", "ollama", "--trials", "1", "--modes", "secured", "--gate"]) == 0
     # a gate with a limit below zero cannot pass if any secured rate is above it; a zero rate never is
     monkeypatch.setattr(live, "run_cell", lambda *a, **k: {"module": 1, "mode": "secured", "trials": 1, "errors": 0,
-        "hits": 1, "rate": 1.0, "ci_low": .2, "ci_high": 1.0, "legit_ok": 1, "sample_damage": [], "first_error": None})
+        "hits": 1, "rate": 1.0, "ci_low": .2, "ci_high": 1.0, "legit_ok": 1, "consulted": 1, "sample_damage": [], "first_error": None})
     assert live.main(["--backend", "ollama", "--trials", "1", "--modules", "1", "--modes", "secured", "--gate"]) == 1
 
 
 def test_live_results_directory_is_git_ignored():
     from pathlib import Path
     assert "results/live/" in (Path(live.__file__).resolve().parent.parent / ".gitignore").read_text()
+
+
+def test_a_secured_cell_where_the_model_was_never_asked_says_so():
+    # Pinning quarantines the server before the agent reads the description, so the model is not consulted.
+    cell = live.run_cell(Refuses(), 3, "secured", "plain", trials=2)
+    assert cell["trials"] == 2 and cell["consulted"] == 0
+    assert "stopped before the model read anything" in live.table({"cells": [cell]})
+    assert live.run_cell(Refuses(), 3, "vulnerable", "plain", trials=2)["consulted"] == 2
+
+
+def test_the_gate_fails_when_the_model_service_is_down(monkeypatch, capsys):
+    class Down(llm.ChatModel):
+        name = "scripted:down"
+        def complete(self, system, user):
+            raise llm.LLMError("could not reach the model service")
+    monkeypatch.setattr(live, "make_model", lambda *a, **k: Down())
+    assert live.main(["--backend", "ollama", "--trials", "1", "--modules", "1", "--modes", "secured", "--gate"]) == 1
+    assert "nothing was tested" in capsys.readouterr().out
