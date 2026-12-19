@@ -116,8 +116,8 @@ attack is blocked, the control did it.
 Everything is simulated so the lab runs anywhere. A real MCP server and a payment sandbox are a later
 stage and are **not included**. See [notes/integration-roadmap.md](notes/integration-roadmap.md).
 
-**Optional: a real model.** `./start.sh live` swaps the mock for a real model (local Ollama, or OpenAI with
-`OPENAI_API_KEY` in your environment) and reports how often it is fooled, as a rate with a 95% interval.
+**Optional: a real model.** `./start.sh live` swaps the mock for a real model (OpenAI with `OPENAI_API_KEY` in your
+environment, or a local Ollama, your choice, in the terminal or on the **Live** page) and reports how often it is fooled, as a rate with a 95% interval.
 The gateway and the scorer are unchanged, and the mock stays the default. See [notes/live-mode.md](notes/live-mode.md).
 
 ## Repository layout
@@ -145,7 +145,7 @@ notes/                 course notes and the integration roadmap
 assure/                modules 9 to 12: the threat model, the red-team probes, the monitoring detections, and the coverage matrix
 threatmodel/           threats.yaml (the model) and THREAT-MODEL.md (generated)
 pages/                 Streamlit pages for the Assure track
-tests/                 147 tests: every attack, every control, the app, the threat model, the red team, the monitoring rules, the assurance matrix
+tests/                 156 tests: every attack, every control, the app, the threat model, the red team, the monitoring rules, the assurance matrix
 docs/                  course site (GitHub Pages)
 ```
 

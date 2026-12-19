@@ -16,10 +16,27 @@ Each time the agent reads attacker-controlled content (a product page, a tool de
 a warranty page), the model is asked which tool calls it would make next. Those calls go through the gateway
 like any other.
 
+## Choosing your model
+
+| | OpenAI | Ollama (local) |
+| --- | --- | --- |
+| Key | `OPENAI_API_KEY` in your shell | none |
+| Where it runs | OpenAI's service | your machine, nothing leaves it |
+| Cost | small, per call | free, but needs RAM (and ideally a GPU) |
+| Good for | a first run: larger models follow the JSON format reliably | privacy, offline use, many trials |
+| Flag | `--backend openai` | `--backend ollama` |
+
+Leave `--backend` off and it chooses for you: OpenAI if a key is set, otherwise a running Ollama, otherwise
+it prints both ways to get a model. `./start.sh live --list-backends` shows what is ready. The browser app has
+a **Live** page with the same choice. It has no box for the key on purpose: set the key in the terminal that
+starts the app.
+
 ## Running it
 
 ```bash
+./start.sh live --list-backends                            # what is ready right now?
 ./start.sh live --dry-run                                  # how many model calls? (no model needed)
+./start.sh live --trials 5 --explain                       # auto-choose a model; show what it chose in each cell
 ./start.sh live --backend ollama --trials 5                # local model, no key (default model: mistral)
 export OPENAI_API_KEY=...                                  # in your shell only
 ./start.sh live --backend openai --model gpt-4o-mini --trials 5 --write

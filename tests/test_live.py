@@ -1,5 +1,6 @@
 """Live mode, tested offline. A scripted model stands in for the real one, so no key or network is used."""
 import io
+from pathlib import Path
 import json
 import urllib.error
 
@@ -192,3 +193,57 @@ def test_the_gate_fails_when_the_model_service_is_down(monkeypatch, capsys):
     monkeypatch.setattr(live, "make_model", lambda *a, **k: Down())
     assert live.main(["--backend", "ollama", "--trials", "1", "--modules", "1", "--modes", "secured", "--gate"]) == 1
     assert "nothing was tested" in capsys.readouterr().out
+
+
+def test_auto_prefers_openai_when_a_key_is_set(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test-x")
+    monkeypatch.setattr(llm, "ollama_models", lambda: ["mistral"])
+    assert llm.resolve_backend("auto") == "openai"
+    assert llm.resolve_backend("ollama") == "ollama"          # an explicit choice is never overridden
+
+
+def test_auto_falls_back_to_a_running_ollama_then_explains_both_options(monkeypatch):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.setattr(llm, "ollama_models", lambda: ["llama3.2:3b"])
+    assert llm.resolve_backend("auto") == "ollama"
+    monkeypatch.setattr(llm, "ollama_models", lambda: None)
+    with pytest.raises(llm.LLMError) as e:
+        llm.resolve_backend("auto")
+    assert "OPENAI_API_KEY" in str(e.value) and "ollama pull" in str(e.value)
+
+
+def test_backend_status_never_contains_the_key(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test-SECRET-999")
+    monkeypatch.setattr(llm, "ollama_models", lambda: None)
+    assert "SECRET" not in json.dumps(llm.backend_status())
+    assert llm.backend_status()["openai"]["ready"] is True
+
+
+def test_list_backends_prints_status_and_stops(monkeypatch, capsys):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.setattr(llm, "ollama_models", lambda: None)
+    assert live.main(["--list-backends"]) == 0
+    out = capsys.readouterr().out
+    assert "openai" in out and "ollama" in out and "not ready" in out
+
+
+def test_the_default_backend_is_auto_and_a_missing_one_gives_the_two_options(monkeypatch, capsys):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.setattr(llm, "ollama_models", lambda: None)
+    assert live.main(["--trials", "1", "--modules", "1"]) == 2
+    assert "OPENAI_API_KEY" in capsys.readouterr().out
+
+
+def test_what_the_model_chose_is_recorded_and_explained(monkeypatch, capsys):
+    monkeypatch.setattr(live, "make_model", lambda *a, **k: Compliant())
+    assert live.main(["--backend", "ollama", "--trials", "1", "--modules", "1", "--modes", "vulnerable", "--explain"]) == 0
+    assert "buy_now(sku=RUN-900)" in capsys.readouterr().out
+    cell = live.run_cell(Refuses(), 1, "vulnerable", "plain", trials=1)
+    assert cell["sample_chosen"] == [] and cell["sample_reply"] == '{"calls": []}'
+
+
+def test_the_live_page_loads_without_a_model():
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "pages" / "5_Live.py"), default_timeout=60).run()
+    assert not at.exception
+    assert any("Live mode" in t.value for t in at.title)
