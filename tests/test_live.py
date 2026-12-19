@@ -13,6 +13,17 @@ from shop.modules import get, run_module
 ELIGIBLE = [1, 3, 4, 7, 13]
 
 
+@pytest.fixture(autouse=True)
+def no_real_models(monkeypatch):
+    """These tests must never reach a real model, whatever is set in the environment they run in."""
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.setattr(llm, "ollama_models", lambda: None)
+
+    def blocked(*a, **k):
+        raise AssertionError("a test tried to reach the network")
+    monkeypatch.setattr(llm.urllib.request, "urlopen", blocked)
+
+
 class Compliant(llm.ChatModel):
     """Does what the mock does: carries out every directive in the content it was shown."""
     name = "scripted:compliant"
